@@ -1,6 +1,6 @@
 window.STUDY_ITEMS = {
  "study": "sas_v6 S12a",
- "version": "78690e3ce82d",
+ "version": "6b8162deb58d",
  "dev": false,
  "forms": [
   "logic",
@@ -12,34 +12,34 @@ window.STUDY_ITEMS = {
    "id": "A01",
    "index": 0,
    "forms": {
-    "logic": "attack :- obs(uneven_receive_timing,mild,high).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the jitter \"uneven receive timing\" is slightly high.",
-    "language model": "An attack alarm is raised for a flagged record when the field \"uneven receive timing\" shows a slightly high jitter."
+    "logic": "attack :- obs(receive_jitter,mild,high).",
+    "fixed wording": "Raise an attack alarm for a flagged record when the jitter \"receive_jitter\" is slightly high.",
+    "language model": "An attack alarm is raised for a flagged record when the field \"receive_jitter\" shows a slightly high jitter."
    },
    "record": {
     "statements": [
      [
-      "packets sent",
+      "packets_sent",
       "extreme",
       "high"
      ],
      [
-      "packets in total",
+      "total_packets",
       "elevated",
       "high"
      ],
      [
-      "packets per second received",
+      "receive_packet_rate",
       "moderate",
       "low"
      ],
      [
-      "uneven receive timing",
+      "receive_jitter",
       "mild",
       "high"
      ],
      [
-      "data bytes in total",
+      "total_data",
       "elevated",
       "high"
      ]
@@ -56,34 +56,34 @@ window.STUDY_ITEMS = {
    "id": "A20",
    "index": 1,
    "forms": {
-    "logic": "attack :- obs(packets_per_second_received,moderate,high), violated(g9).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the rate \"packets per second received\" is moderately high and some field of requirement group g9 (\"reply delay\") deviates at least moderately.",
-    "language model": "An attack alarm is raised for a flagged record when the \"packets per second received\" field deviates strongly in a high direction and some field of requirement group g9 deviates at least moderately."
+    "logic": "attack :- obs(receive_packet_rate,moderate,high), violated(g9).",
+    "fixed wording": "Raise an attack alarm for a flagged record when the rate \"receive_packet_rate\" is moderately high and some field of requirement group g9 (\"reply_delay\") deviates at least moderately.",
+    "language model": "An attack alarm is raised for a flagged record when the \"receive_packet_rate\" field deviates strongly in a high direction and some field of requirement group g9 deviates at least moderately."
    },
    "record": {
     "statements": [
      [
-      "packets per second received",
+      "receive_packet_rate",
       "elevated",
       "high"
      ],
      [
-      "uneven send timing",
+      "send_jitter",
       "moderate",
       "high"
      ],
      [
-      "reply delay",
+      "reply_delay",
       "extreme",
       "high"
      ],
      [
-      "data bytes in total",
+      "total_data",
       "elevated",
       "high"
      ],
      [
-      "average packet size sent",
+      "send_packet_size",
       "extreme",
       "high"
      ]
@@ -104,34 +104,34 @@ window.STUDY_ITEMS = {
    "id": "A09",
    "index": 2,
    "forms": {
-    "logic": "attack :- obs(bits_per_second_sent,mild,high), violated(g4).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the load \"bits per second sent\" is slightly high and some field of requirement group g4 (\"share of packets lost\") deviates at least moderately.",
-    "language model": "An attack alarm is raised for a flagged record when the \"bits per second sent\" field is slightly high and some field of requirement group g4 deviates at least moderately."
+    "logic": "attack :- obs(send_bit_rate,mild,high), violated(g4).",
+    "fixed wording": "Raise an attack alarm for a flagged record when the load \"send_bit_rate\" is slightly high and some field of requirement group g4 (\"packet_loss\") deviates at least moderately.",
+    "language model": "An attack alarm is raised for a flagged record when the \"send_bit_rate\" field is slightly high and some field of requirement group g4 deviates at least moderately."
    },
    "record": {
     "statements": [
      [
-      "packets in total",
+      "total_packets",
       "mild",
       "low"
      ],
      [
-      "bytes received",
+      "bytes_received",
       "extreme",
       "low"
      ],
      [
-      "bits per second sent",
+      "send_bit_rate",
       "mild",
       "high"
      ],
      [
-      "share of packets lost",
+      "packet_loss",
       "extreme",
       "high"
      ],
      [
-      "data bytes in total",
+      "total_data",
       "extreme",
       "low"
      ]
@@ -152,33 +152,33 @@ window.STUDY_ITEMS = {
    "index": 3,
    "forms": {
     "logic": "attack :- obs(connection_time,extreme,high).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the duration \"connection time\" is extremely high.",
-    "language model": "An attack alarm is raised for a flagged record when the duration \"connection time\" is extremely high."
+    "fixed wording": "Raise an attack alarm for a flagged record when the duration \"connection_time\" is extremely high.",
+    "language model": "An attack alarm is raised for a flagged record when the duration \"connection_time\" is extremely high."
    },
    "record": {
     "statements": [
      [
-      "bits per second sent",
+      "send_bit_rate",
       "elevated",
       "high"
      ],
      [
-      "packets per second",
+      "packet_rate",
       "elevated",
       "high"
      ],
      [
-      "gap between packets sent",
+      "send_gap",
       "extreme",
       "high"
      ],
      [
-      "connection time",
+      "connection_time",
       "mild",
       "low"
      ],
      [
-      "data bytes sent",
+      "data_sent",
       "moderate",
       "low"
      ]
@@ -198,33 +198,33 @@ window.STUDY_ITEMS = {
    "index": 4,
    "forms": {
     "logic": "attack :- obs(handshake_replies,extreme,high).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the handshake measure \"handshake replies\" is extremely high.",
-    "language model": "An attack alarm is raised for a flagged record when the field \"handshake replies\" is extremely high."
+    "fixed wording": "Raise an attack alarm for a flagged record when the handshake measure \"handshake_replies\" is extremely high.",
+    "language model": "An attack alarm is raised for a flagged record when the field \"handshake_replies\" is extremely high."
    },
    "record": {
     "statements": [
      [
-      "bytes sent",
+      "bytes_sent",
       "extreme",
       "high"
      ],
      [
-      "bytes received",
+      "bytes_received",
       "extreme",
       "high"
      ],
      [
-      "handshake replies",
+      "handshake_replies",
       "extreme",
       "high"
      ],
      [
-      "packets with data",
+      "data_packets",
       "mild",
       "high"
      ],
      [
-      "sent packet ratio",
+      "sent_packet_ratio",
       "extreme",
       "low"
      ]
@@ -241,33 +241,33 @@ window.STUDY_ITEMS = {
    "index": 5,
    "forms": {
     "logic": "attack :- obs(handshake_replies,extreme,low), violated(g3).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the handshake measure \"handshake replies\" is extremely low and some field of requirement group g3 (\"packets with data\") deviates at least moderately.",
-    "language model": "An attack alarm is raised for a flagged record when the field \"handshake replies\" is extremely low and some field of requirement group g3 deviates at least moderately."
+    "fixed wording": "Raise an attack alarm for a flagged record when the handshake measure \"handshake_replies\" is extremely low and some field of requirement group g3 (\"data_packets\") deviates at least moderately.",
+    "language model": "An attack alarm is raised for a flagged record when the field \"handshake_replies\" is extremely low and some field of requirement group g3 deviates at least moderately."
    },
    "record": {
     "statements": [
      [
-      "connection time",
+      "connection_time",
       "extreme",
       "high"
      ],
      [
-      "bytes received",
+      "bytes_received",
       "mild",
       "low"
      ],
      [
-      "handshake replies",
+      "handshake_replies",
       "extreme",
       "low"
      ],
      [
-      "packets sent",
+      "packets_sent",
       "extreme",
       "high"
      ],
      [
-      "bytes per second",
+      "byte_rate",
       "extreme",
       "low"
      ]
@@ -283,34 +283,34 @@ window.STUDY_ITEMS = {
    "id": "A07",
    "index": 6,
    "forms": {
-    "logic": "attack :- obs(uneven_send_timing,moderate,high), violated(g8).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the jitter \"uneven send timing\" is moderately high and some field of requirement group g8 (\"gap between packets received\") deviates at least moderately.",
-    "language model": "An attack alarm is raised for a flagged record when the \"uneven send timing\" field, indicating jitter, deviates strongly in the high direction, and some field of requirement group g8 deviates at least moderately."
+    "logic": "attack :- obs(send_jitter,moderate,high), violated(g8).",
+    "fixed wording": "Raise an attack alarm for a flagged record when the jitter \"send_jitter\" is moderately high and some field of requirement group g8 (\"receive_gap\") deviates at least moderately.",
+    "language model": "An attack alarm is raised for a flagged record when the \"send_jitter\" field, indicating jitter, deviates strongly in the high direction, and some field of requirement group g8 deviates at least moderately."
    },
    "record": {
     "statements": [
      [
-      "bytes in total",
+      "total_bytes",
       "elevated",
       "low"
      ],
      [
-      "packets per second sent",
+      "send_packet_rate",
       "extreme",
       "low"
      ],
      [
-      "uneven send timing",
+      "send_jitter",
       "moderate",
       "high"
      ],
      [
-      "gap between packets received",
+      "receive_gap",
       "moderate",
       "high"
      ],
      [
-      "average packet size received",
+      "receive_packet_size",
       "elevated",
       "high"
      ]
@@ -329,34 +329,34 @@ window.STUDY_ITEMS = {
    "id": "A13",
    "index": 7,
    "forms": {
-    "logic": "attack :- obs(uneven_receive_timing,elevated,low).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the jitter \"uneven receive timing\" is strongly low.",
-    "language model": "An attack alarm is raised for a flagged record when the field \"uneven receive timing\" shows a strongly low deviation from the normal traffic of the device."
+    "logic": "attack :- obs(receive_jitter,elevated,low).",
+    "fixed wording": "Raise an attack alarm for a flagged record when the jitter \"receive_jitter\" is strongly low.",
+    "language model": "An attack alarm is raised for a flagged record when the field \"receive_jitter\" shows a strongly low deviation from the normal traffic of the device."
    },
    "record": {
     "statements": [
      [
-      "bytes in total",
+      "total_bytes",
       "mild",
       "high"
      ],
      [
-      "packets per second",
+      "packet_rate",
       "extreme",
       "high"
      ],
      [
-      "uneven receive timing",
+      "receive_jitter",
       "mild",
       "high"
      ],
      [
-      "average packet size sent",
+      "send_packet_size",
       "mild",
       "high"
      ],
      [
-      "average packet size received",
+      "receive_packet_size",
       "mild",
       "high"
      ]
@@ -374,33 +374,33 @@ window.STUDY_ITEMS = {
    "index": 8,
    "forms": {
     "logic": "attack :- obs(bytes_received,elevated,low).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the volume \"bytes received\" is strongly low.",
-    "language model": "An attack alarm is raised for a flagged record when the field \"bytes received\" shows a strongly low deviation from normal traffic."
+    "fixed wording": "Raise an attack alarm for a flagged record when the volume \"bytes_received\" is strongly low.",
+    "language model": "An attack alarm is raised for a flagged record when the field \"bytes_received\" shows a strongly low deviation from normal traffic."
    },
    "record": {
     "statements": [
      [
-      "packets in total",
+      "total_packets",
       "mild",
       "low"
      ],
      [
-      "bytes received",
+      "bytes_received",
       "elevated",
       "low"
      ],
      [
-      "packets per second",
+      "packet_rate",
       "elevated",
       "high"
      ],
      [
-      "data bytes received",
+      "data_received",
       "elevated",
       "low"
      ],
      [
-      "data bytes in total",
+      "total_data",
       "mild",
       "high"
      ]
@@ -419,33 +419,33 @@ window.STUDY_ITEMS = {
    "index": 9,
    "forms": {
     "logic": "attack :- obs(connection_time,extreme,low), violated(g8).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the duration \"connection time\" is extremely low and some field of requirement group g8 (\"data bytes received\") deviates at least moderately.",
-    "language model": "An attack alarm is raised for a flagged record when the duration \"connection time\" is extremely low and some field of requirement group \"g8\" deviates at least moderately."
+    "fixed wording": "Raise an attack alarm for a flagged record when the duration \"connection_time\" is extremely low and some field of requirement group g8 (\"data_received\") deviates at least moderately.",
+    "language model": "An attack alarm is raised for a flagged record when the duration \"connection_time\" is extremely low and some field of requirement group \"g8\" deviates at least moderately."
    },
    "record": {
     "statements": [
      [
-      "packets in total",
+      "total_packets",
       "extreme",
       "low"
      ],
      [
-      "packets per second",
+      "packet_rate",
       "extreme",
       "low"
      ],
      [
-      "connection time",
+      "connection_time",
       "extreme",
       "low"
      ],
      [
-      "data bytes received",
+      "data_received",
       "mild",
       "low"
      ],
      [
-      "data bytes in total",
+      "total_data",
       "extreme",
       "low"
      ]
@@ -463,33 +463,33 @@ window.STUDY_ITEMS = {
    "index": 10,
    "forms": {
     "logic": "attack :- obs(connection_time,extreme,low), violated(g3).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the duration \"connection time\" is extremely low and some field of requirement group g3 (\"packets with data\") deviates at least moderately.",
-    "language model": "An attack alarm is raised for a flagged record when the \"connection time\" field deviates extremely low and some field of requirement group \"g3\" deviates at least moderately."
+    "fixed wording": "Raise an attack alarm for a flagged record when the duration \"connection_time\" is extremely low and some field of requirement group g3 (\"data_packets\") deviates at least moderately.",
+    "language model": "An attack alarm is raised for a flagged record when the \"connection_time\" field deviates extremely low and some field of requirement group \"g3\" deviates at least moderately."
    },
    "record": {
     "statements": [
      [
-      "connection time",
+      "connection_time",
       "extreme",
       "low"
      ],
      [
-      "handshake replies",
+      "handshake_replies",
       "extreme",
       "low"
      ],
      [
-      "packets with data",
+      "data_packets",
       "extreme",
       "low"
      ],
      [
-      "bytes per second",
+      "byte_rate",
       "mild",
       "low"
      ],
      [
-      "received byte ratio",
+      "received_byte_ratio",
       "mild",
       "low"
      ]
@@ -507,33 +507,33 @@ window.STUDY_ITEMS = {
    "index": 11,
    "forms": {
     "logic": "attack :- obs(packets_sent,mild,high).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the count \"packets sent\" is slightly high.",
-    "language model": "An attack alarm is raised for a flagged record when the field \"packets sent\" shows a slightly high count."
+    "fixed wording": "Raise an attack alarm for a flagged record when the count \"packets_sent\" is slightly high.",
+    "language model": "An attack alarm is raised for a flagged record when the field \"packets_sent\" shows a slightly high count."
    },
    "record": {
     "statements": [
      [
-      "connection time",
+      "connection_time",
       "extreme",
       "high"
      ],
      [
-      "bytes sent",
+      "bytes_sent",
       "elevated",
       "high"
      ],
      [
-      "handshake replies",
+      "handshake_replies",
       "extreme",
       "high"
      ],
      [
-      "packets sent",
+      "packets_sent",
       "elevated",
       "high"
      ],
      [
-      "bytes per second",
+      "byte_rate",
       "elevated",
       "low"
      ]
@@ -550,52 +550,52 @@ window.STUDY_ITEMS = {
    "id": "B04",
    "index": 0,
    "forms": {
-    "logic": "obs(packets_sent,moderate,low). obs(packets_in_total,mild,low). obs(bytes_received,elevated,low). obs(bytes_in_total,extreme,low). obs(bits_per_second_sent,moderate,low). obs(bits_per_second_received,mild,low). obs(packets_per_second,mild,high). obs(connection_time,moderate,low). obs(data_bytes_sent,extreme,low). obs(data_bytes_received,elevated,low). obs(data_bytes_in_total,extreme,low). violated(g1). violated(g2). violated(g8).",
-    "fixed wording": "This flagged record deviates from the normal traffic of its device: the count \"packets sent\" is moderately low; the count \"packets in total\" is slightly low; the volume \"bytes received\" is strongly low; the volume \"bytes in total\" is extremely low; the load \"bits per second sent\" is moderately low; the load \"bits per second received\" is slightly low; the rate \"packets per second\" is slightly high; the duration \"connection time\" is moderately low; the volume \"data bytes sent\" is extremely low; the volume \"data bytes received\" is strongly low; the volume \"data bytes in total\" is extremely low. It violates requirement group g1 (through \"packets sent\", \"bytes in total\", \"bits per second sent\", \"connection time\", \"data bytes sent\", \"data bytes in total\"); requirement group g2 (through \"bytes received\"); requirement group g8 (through \"data bytes received\").",
-    "language model": "The network record indicates that the \"packets sent\" and \"packets in total\" fields are moderately low, while the \"bytes received\" and \"bytes in total\" fields show an elevated and extreme deviation from normal traffic, respectively, all in a low direction. Additionally, the \"bits per second sent\" and \"bits per second received\" fields are moderately low, and the \"packets per second\" field is mildly high, with a moderate duration. The \"data bytes sent\" and \"data bytes received\" fields are extreme and elevated, respectively, with a low direction, and the \"data bytes in total\" field is extreme. This record violates requirement groups g1, g2, and g8, suggesting significant deviations in traffic patterns and load that may indicate potential security concerns or network performance issues."
+    "logic": "obs(packets_sent,moderate,low). obs(total_packets,mild,low). obs(bytes_received,elevated,low). obs(total_bytes,extreme,low). obs(send_bit_rate,moderate,low). obs(receive_bit_rate,mild,low). obs(packet_rate,mild,high). obs(connection_time,moderate,low). obs(data_sent,extreme,low). obs(data_received,elevated,low). obs(total_data,extreme,low). violated(g1). violated(g2). violated(g8).",
+    "fixed wording": "This flagged record deviates from the normal traffic of its device: the count \"packets_sent\" is moderately low; the count \"total_packets\" is slightly low; the volume \"bytes_received\" is strongly low; the volume \"total_bytes\" is extremely low; the load \"send_bit_rate\" is moderately low; the load \"receive_bit_rate\" is slightly low; the rate \"packet_rate\" is slightly high; the duration \"connection_time\" is moderately low; the volume \"data_sent\" is extremely low; the volume \"data_received\" is strongly low; the volume \"total_data\" is extremely low. It violates requirement group g1 (through \"packets_sent\", \"total_bytes\", \"send_bit_rate\", \"connection_time\", \"data_sent\", \"total_data\"); requirement group g2 (through \"bytes_received\"); requirement group g8 (through \"data_received\").",
+    "language model": "The network record indicates that the \"packets_sent\" and \"total_packets\" fields are moderately low, while the \"bytes_received\" and \"total_bytes\" fields show an elevated and extreme deviation from normal traffic, respectively, all in a low direction. Additionally, the \"send_bit_rate\" and \"receive_bit_rate\" fields are moderately low, and the \"packet_rate\" field is mildly high, with a moderate duration. The \"data_sent\" and \"data_received\" fields are extreme and elevated, respectively, with a low direction, and the \"total_data\" field is extreme. This record violates requirement groups g1, g2, and g8, suggesting significant deviations in traffic patterns and load that may indicate potential security concerns or network performance issues."
    },
-   "target": "bytes received"
+   "target": "bytes_received"
   },
   {
    "id": "B07",
    "index": 1,
    "forms": {
-    "logic": "obs(connection_time,extreme,low). obs(bytes_sent,extreme,low). obs(bytes_received,elevated,high). obs(handshake_replies,mild,high). obs(bytes_per_second,extreme,high). obs(sent_packet_ratio,moderate,low). obs(received_byte_ratio,extreme,high). violated(g1). violated(g4).",
-    "fixed wording": "This flagged record deviates from the normal traffic of its device: the duration \"connection time\" is extremely low; the volume \"bytes sent\" is extremely low; the volume \"bytes received\" is strongly high; the handshake measure \"handshake replies\" is slightly high; the load \"bytes per second\" is extremely high; the field \"sent packet ratio\" is moderately low; the field \"received byte ratio\" is extremely high. It violates requirement group g1 (through \"connection time\", \"bytes sent\", \"bytes received\", \"bytes per second\"); requirement group g4 (through \"sent packet ratio\", \"received byte ratio\").",
-    "language model": "The network record indicates that the \"connection time\" field is extremely low, suggesting an abnormal duration of traffic, while the \"bytes sent\" and \"bytes received\" fields are both at an extreme level, indicating a significantly higher than normal volume of scrubbed and destination bytes, respectively. Additionally, the \"handshake replies\" field shows a mildly high level, which could point to an unusual rate of SYN-ACK handshakes. The \"bytes per second\" field is also extremely high, indicating an unusually high load. The \"sent packet ratio\" field is moderately low, which may suggest a deviation in the scrubbed packet count ratio. Lastly, the \"received byte ratio\" field is at an extreme level, indicating a substantially higher than normal ratio of destination bytes. This record violates requirement groups g1 and g4, which likely pertain to thresholds for these specific fields."
+    "logic": "obs(connection_time,extreme,low). obs(bytes_sent,extreme,low). obs(bytes_received,elevated,high). obs(handshake_replies,mild,high). obs(byte_rate,extreme,high). obs(sent_packet_ratio,moderate,low). obs(received_byte_ratio,extreme,high). violated(g1). violated(g4).",
+    "fixed wording": "This flagged record deviates from the normal traffic of its device: the duration \"connection_time\" is extremely low; the volume \"bytes_sent\" is extremely low; the volume \"bytes_received\" is strongly high; the handshake measure \"handshake_replies\" is slightly high; the load \"byte_rate\" is extremely high; the field \"sent_packet_ratio\" is moderately low; the field \"received_byte_ratio\" is extremely high. It violates requirement group g1 (through \"connection_time\", \"bytes_sent\", \"bytes_received\", \"byte_rate\"); requirement group g4 (through \"sent_packet_ratio\", \"received_byte_ratio\").",
+    "language model": "The network record indicates that the \"connection_time\" field is extremely low, suggesting an abnormal duration of traffic, while the \"bytes_sent\" and \"bytes_received\" fields are both at an extreme level, indicating a significantly higher than normal volume of scrubbed and destination bytes, respectively. Additionally, the \"handshake_replies\" field shows a mildly high level, which could point to an unusual rate of SYN-ACK handshakes. The \"byte_rate\" field is also extremely high, indicating an unusually high load. The \"sent_packet_ratio\" field is moderately low, which may suggest a deviation in the scrubbed packet count ratio. Lastly, the \"received_byte_ratio\" field is at an extreme level, indicating a substantially higher than normal ratio of destination bytes. This record violates requirement groups g1 and g4, which likely pertain to thresholds for these specific fields."
    },
-   "target": "connection time"
+   "target": "connection_time"
   },
   {
    "id": "B09",
    "index": 2,
    "forms": {
-    "logic": "obs(connection_time,mild,high). obs(bytes_sent,moderate,high). obs(bytes_received,mild,high). obs(handshake_replies,mild,high). obs(bytes_per_second,moderate,low). obs(sent_packet_ratio,elevated,low). obs(received_byte_ratio,elevated,low). violated(g1). violated(g4).",
-    "fixed wording": "This flagged record deviates from the normal traffic of its device: the duration \"connection time\" is slightly high; the volume \"bytes sent\" is moderately high; the volume \"bytes received\" is slightly high; the handshake measure \"handshake replies\" is slightly high; the load \"bytes per second\" is moderately low; the field \"sent packet ratio\" is strongly low; the field \"received byte ratio\" is strongly low. It violates requirement group g1 (through \"bytes sent\", \"bytes per second\"); requirement group g4 (through \"sent packet ratio\", \"received byte ratio\").",
-    "language model": "The network record indicates that the \"connection time\" field shows a moderately high deviation from normal traffic levels, while the \"bytes sent\" and \"bytes received\" fields both exhibit a mild increase in abnormal traffic. Additionally, the \"handshake replies\" and \"bytes per second\" fields are moderately high, and the \"sent packet ratio\" and \"received byte ratio\" fields are strongly low, deviating from expected levels. This pattern of deviations in the network record violates the requirements outlined in groups g1 and g4."
+    "logic": "obs(connection_time,mild,high). obs(bytes_sent,moderate,high). obs(bytes_received,mild,high). obs(handshake_replies,mild,high). obs(byte_rate,moderate,low). obs(sent_packet_ratio,elevated,low). obs(received_byte_ratio,elevated,low). violated(g1). violated(g4).",
+    "fixed wording": "This flagged record deviates from the normal traffic of its device: the duration \"connection_time\" is slightly high; the volume \"bytes_sent\" is moderately high; the volume \"bytes_received\" is slightly high; the handshake measure \"handshake_replies\" is slightly high; the load \"byte_rate\" is moderately low; the field \"sent_packet_ratio\" is strongly low; the field \"received_byte_ratio\" is strongly low. It violates requirement group g1 (through \"bytes_sent\", \"byte_rate\"); requirement group g4 (through \"sent_packet_ratio\", \"received_byte_ratio\").",
+    "language model": "The network record indicates that the \"connection_time\" field shows a moderately high deviation from normal traffic levels, while the \"bytes_sent\" and \"bytes_received\" fields both exhibit a mild increase in abnormal traffic. Additionally, the \"handshake_replies\" and \"byte_rate\" fields are moderately high, and the \"sent_packet_ratio\" and \"received_byte_ratio\" fields are strongly low, deviating from expected levels. This pattern of deviations in the network record violates the requirements outlined in groups g1 and g4."
    },
-   "target": "bytes per second"
+   "target": "byte_rate"
   }
  ],
  "C": [
   {
    "id": "C01",
    "index": 0,
-   "sentence": "Raise an attack alarm for a flagged record when the duration \"connection time\" is slightly low.",
+   "sentence": "Raise an attack alarm for a flagged record when the duration \"connection_time\" is slightly low.",
    "benign_per_100000": 68,
    "recall_percent": 1
   },
   {
    "id": "C06",
    "index": 1,
-   "sentence": "Raise an attack alarm for a flagged record when the count \"packets sent\" is strongly high.",
+   "sentence": "Raise an attack alarm for a flagged record when the count \"packets_sent\" is strongly high.",
    "benign_per_100000": 258,
    "recall_percent": 88
   },
   {
    "id": "C12",
    "index": 2,
-   "sentence": "Raise an attack alarm for a flagged record when the volume \"bytes sent\" is extremely high.",
+   "sentence": "Raise an attack alarm for a flagged record when the volume \"bytes_sent\" is extremely high.",
    "benign_per_100000": 800,
    "recall_percent": 73
   }

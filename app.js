@@ -41,6 +41,7 @@
   var t0 = 0, hidden = 0, timers = [], keys = {};
   var S = load() || fresh();
   if (!S.at) S.at = {};
+  if (!S.help) S.help = {};
   if (!S.bq) S.bq = 1;
   S.theme = look();
   if (S.step > 0 && S.step < STEPS.length - 1) { S.resumed += 1; save(); }
@@ -57,7 +58,7 @@
   function fresh() {
     return { study: IT.study, items_version: IT.version, page: PAGE, dev: !!IT.dev, review: REVIEW, participant: null, seed: null, row: null, rotation: null,
              order: null, started_at: null, finished_at: null, step: 0, tut: 0, resumed: 0, screen: null, background: {}, practice: [], A: [], B: [], C: [],
-             at: {}, bq: 1, theme: look(), theme_switches: 0, comments: {}, D: {} };
+             at: {}, bq: 1, theme: look(), theme_switches: 0, help: {}, comments: {}, D: {} };
   }
   function load() { try { var t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* the page works without storage */ } }
@@ -268,9 +269,9 @@
   function scene() {
     var cv = el("canvas"), toast = el("div", { "class": "toast" }, el("div", { "class": "ti" }, el("i"), el("b", { text: "All normal" })),
       el("div", { "class": "th" }, ic("alert"), el("b", { text: "Flagged" }), el("span", { text: "ROBOT-2" })),
-      el("div", { "class": "tr" }, el("code", { text: "connection time" }), gauge("extreme", "low", "tiny"), el("span", { text: "extremely low" })),
-      el("div", { "class": "tr" }, el("code", { text: "packets sent" }), gauge("elevated", "high", "tiny"), el("span", { text: "strongly high" })),
-      el("div", { "class": "tr" }, el("code", { text: "bytes received" }), gauge("mild", "high", "tiny"), el("span", { text: "slightly high" })));
+      el("div", { "class": "tr" }, el("code", { text: "connection_time" }), gauge("extreme", "low", "tiny"), el("span", { text: "extremely low" })),
+      el("div", { "class": "tr" }, el("code", { text: "packets_sent" }), gauge("elevated", "high", "tiny"), el("span", { text: "strongly high" })),
+      el("div", { "class": "tr" }, el("code", { text: "bytes_received" }), gauge("mild", "high", "tiny"), el("span", { text: "slightly high" })));
     var box = el("div", { "class": "scene", "aria-hidden": "true" }, cv, toast);
     var ctx = cv.getContext("2d"), W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), parts = [], last = 0, tick = 0, pulse = 0, spawn = 0, bad = 2.2, r = rnd(7);
     var NODES = [["PLC-1", 0.15], ["ROBOT-2", 0.385], ["SENSOR-3", 0.615], ["PUMP-4", 0.85]];
@@ -371,20 +372,20 @@
   // ---------------------------------------------------------------- welcome
   var EX = {
     logic: "attack :- obs(packets_sent,elevated,high), violated(g2).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the count \"packets sent\" is strongly high and some field of requirement group g2 (\"uneven receive timing\") deviates at least moderately.",
-    "language model": "An attack alarm is raised for a flagged record if the count \"packets sent\" is strongly high and requirement group g2 is violated."
+    "fixed wording": "Raise an attack alarm for a flagged record when the count \"packets_sent\" is strongly high and some field of requirement group g2 (\"receive_jitter\") deviates at least moderately.",
+    "language model": "An attack alarm is raised for a flagged record if the count \"packets_sent\" is strongly high and requirement group g2 is violated."
   };
   var WAYS = { logic: "Logic", "fixed wording": "Sentence", "language model": "Freer sentence" };
   var PRACTICE = [
     { id: "P1", form: "fixed wording", rule: EX["fixed wording"], mark: "groups",
-      record: { statements: [["packets sent", "elevated", "high"], ["bytes in total", "mild", "high"], ["uneven receive timing", "moderate", "high"], ["connection time", "mild", "low"]], violated: ["g1", "g2"] }, fires: true,
-      why: "“packets sent” is strongly high, and g2 is among the groups this record violates. Both conditions are true, so the rule raises the alarm." },
-    { id: "P2", form: "logic", rule: "attack :- obs(connection_time,moderate,low).", mark: "connection time",
-      record: { statements: [["packets sent", "mild", "high"], ["uneven receive timing", "mild", "low"], ["connection time", "extreme", "low"]], violated: ["g3"] }, fires: false,
+      record: { statements: [["packets_sent", "elevated", "high"], ["total_bytes", "mild", "high"], ["receive_jitter", "moderate", "high"], ["connection_time", "mild", "low"]], violated: ["g1", "g2"] }, fires: true,
+      why: "“packets_sent” is strongly high, and g2 is among the groups this record violates. Both conditions are true, so the rule raises the alarm." },
+    { id: "P2", form: "logic", rule: "attack :- obs(connection_time,moderate,low).", mark: "connection_time",
+      record: { statements: [["packets_sent", "mild", "high"], ["receive_jitter", "mild", "low"], ["connection_time", "extreme", "low"]], violated: ["g3"] }, fires: false,
       why: "The rule asks for connection_time at exactly moderate, that is moderately low. The record shows extreme, that is extremely low. The level must match exactly, so there is no alarm." },
-    { id: "P3", form: "language model", rule: "An attack alarm is raised for a flagged record if the jitter \"uneven receive timing\" is moderately high and requirement group g1 is violated.", mark: "groups",
-      record: { statements: [["uneven receive timing", "moderate", "high"], ["packets sent", "mild", "high"], ["bytes in total", "mild", "low"], ["connection time", "elevated", "low"]], violated: ["g2", "g3"] }, fires: false,
-      why: "“uneven receive timing” is moderately high, so the first condition is true. But g1 is not among the groups this record violates. One condition is false, so there is no alarm." }
+    { id: "P3", form: "language model", rule: "An attack alarm is raised for a flagged record if the jitter \"receive_jitter\" is moderately high and requirement group g1 is violated.", mark: "groups",
+      record: { statements: [["receive_jitter", "moderate", "high"], ["packets_sent", "mild", "high"], ["total_bytes", "mild", "low"], ["connection_time", "elevated", "low"]], violated: ["g2", "g3"] }, fires: false,
+      why: "“receive_jitter” is moderately high, so the first condition is true. But g1 is not among the groups this record violates. One condition is false, so there is no alarm." }
   ];
 
   function welcome() {
@@ -431,25 +432,28 @@
   }
 
   // ---------------------------------------------------------------- boxes that start open: Important, Reminder
-  var SHUT = {};
+  var OPENED = {};
   function fold(id, title, icon, body, cls) {
-    var d = el("details", { "class": "remind " + (cls || "") }, el("summary", null, ic(icon), el("span", { text: title }), el("i", { "class": "chev", "aria-hidden": "true" })), body);
-    d.open = !SHUT[id];
-    d.addEventListener("toggle", function () { SHUT[id] = !d.open; });
+    var sum = el("summary", null, ic(icon), el("span", { text: title }), el("small", { "class": "tap", "aria-hidden": "true" }), el("i", { "class": "chev", "aria-hidden": "true" }));
+    var d = el("details", { "class": "remind " + (cls || ""), "data-fold": id }, sum, body);
+    d.open = !!OPENED[id];
+    sum.addEventListener("click", function () { if (!d.open) { S.help[id] = (S.help[id] || 0) + 1; save(); } });
+    d.addEventListener("toggle", function () { OPENED[id] = d.open; });
     return d;
   }
+  function names() { return p("In a name: rate = per second · gap = time between two packets · jitter = how uneven the timing is · loss = packets that did not arrive · data = the content carried.", "hint"); }
   function qa(pairs) { return el("dl", { "class": "qa2" }, pairs.map(function (x) { return el("div", null, el("dt", { text: x[0] }), el("dd", { text: x[1] })); })); }
   function how(list) { return el("ol", { "class": "how" }, list.map(function (t) { return el("li", { text: t }); })); }
   function words() { return el("div", { "class": "words" }, LEVELS.map(function (lv, i) { return el("span", null, bars(i + 1), el("code", { text: lv[0] }), el("i", { text: "= " + lv[1] })); })); }
   function reminder() {
     return fold("rA", "Reminder", "question", [
       how(["Read the rule. Which reading does it name, and which level?", "Find that reading in the flagged record.", "Everything matches exactly: Alarm. Anything does not match: No alarm."]),
-      p("If the rule names a group, such as g2, look at “Groups this record violates”.", "hint"), words()]);
+      p("If the rule names a group, such as g2, look at “Groups this record violates”.", "hint"), words(), names()]);
   }
   function reminderB() {
     return fold("rB", "Reminder", "question", [
       how(["The alarm is the system's description of one flagged record.", "Question 1: find the reading named in the question inside the alarm. Choose the level the alarm gives for it. If the alarm gives none, choose “The alarm does not say”.",
-           "Question 2: judge from the alarm alone. “I cannot tell” is a fair answer."]), words()]);
+           "Question 2: judge from the alarm alone. “I cannot tell” is a fair answer."]), words(), names()]);
   }
   function reminderC() {
     return fold("rC", "Reminder", "question", [
@@ -500,7 +504,7 @@
     function set(dir, n) {
       cells.forEach(function (c) { c.b.className = "c " + (c.dir === "low" ? "lo" : "hi") + (c.dir === dir && c.n <= n ? (c.n === n ? " end" : " on") : ""); });
       cap.textContent = "";
-      add(cap, [el("code", { text: "packets sent" }), " is ", el("b", { "class": dir, text: LEVELS[n - 1][1] + " " + dir }), ". The system's own word for this step is ", el("code", { text: LEVELS[n - 1][0] }), "."]);
+      add(cap, [el("code", { text: "packets_sent" }), " is ", el("b", { "class": dir, text: LEVELS[n - 1][1] + " " + dir }), ". The system's own word for this step is ", el("code", { text: LEVELS[n - 1][0] }), "."]);
       Array.prototype.forEach.call(wd.children, function (w, j) { w.className = j === n - 1 ? "on" : ""; });
     }
     function cell(dir, n) {
@@ -514,13 +518,14 @@
     function tick() { if (touched) return; k = (k + 1) % seq.length; set(seq[k][0], seq[k][1]); later(tick, 1000); }
     if (!RM) later(tick, 1500);
     return { title: "A reading is compared with normal",
-      text: ["A record is one conversation between two machines. The system sums it up in a few readings, such as packets sent.",
+      text: ["A record is one conversation between two machines. The system sums it up in a few readings, such as packets_sent (the number of packets sent).",
              "For every reading it shows one thing: is it lower or higher than normal, and how far. There are four steps."],
       important: [["What is a record?", "One conversation between two machines on the network, summed up in a few numbers."],
-                  ["What is a reading?", "One of these numbers, for example the packets sent."],
+                  ["What is a reading?", "One of these numbers, for example packets_sent, the number of packets a machine sent."],
+                  ["How are the names written?", "As plain words joined by underscores, like packets_sent or connection_time. A name is written the same way everywhere."],
                   ["Lower or higher than what?", "Than what is normal for this machine. The line in the middle is normal."],
                   ["Why two words for one step?", "The system has its own word for each step: mild = slightly, moderate = moderately, elevated = strongly, extreme = extremely. You will meet both."]],
-      body: [el("div", { "class": "rd demo" }, el("div", { "class": "nm" }, el("b", { text: "packets sent" }), el("small", { text: "one reading of a record" })),
+      body: [el("div", { "class": "rd demo" }, el("div", { "class": "nm" }, el("b", { text: "packets_sent" }), el("small", { text: "one reading of a record" })),
         el("div", { "class": "axl" }, el("span", { "class": "lo", text: "lower" }), el("span", { "class": "no", text: "normal" }), el("span", { "class": "hi", text: "higher" }))), g, cap, wd,
         el("p", { "class": "try" }, ic("cursor"), "Tap a block to try it")] };
   }
@@ -533,16 +538,16 @@
       return { box: el("div", { "class": "grp" + (violated ? " bad" : "") }, el("div", { "class": "gh" }, el("b", { text: name }), bd), rows), badge: bd };
     }
     function set(n) {
-      var f = frow("uneven receive timing", LEVELS[n - 1][0], "high"); f.className += " me"; row.parentNode.replaceChild(f, row); row = f;
+      var f = frow("receive_jitter", LEVELS[n - 1][0], "high"); f.className += " me"; row.parentNode.replaceChild(f, row); row = f;
       box2.className = "grp" + (n >= 2 ? " bad" : ""); badge2.textContent = n >= 2 ? "violated" : "fine";
       Array.prototype.forEach.call(picks.children, function (b, j) { b.className = j === n - 1 ? "on" : ""; });
       chipsBox.textContent = ""; add(chipsBox, (n >= 2 ? ["g2", "g3"] : ["g3"]).map(function (x) { return el("span", { "class": "chip", text: x }); }));
       cap.textContent = n >= 2 ? "The reading is " + LEVELS[n - 1][1] + " high. That is moderately or more, so the record violates g2." : "The reading is only slightly high. Nothing in g2 is moderately off or more, so g2 is fine.";
     }
     LEVELS.forEach(function (l, j) { picks.appendChild(el("button", { type: "button", text: l[1], onclick: function () { touched = true; set(j + 1); } })); });
-    var g1 = grp("g1", [frow("packets sent", "mild", "high"), frow("bytes in total", "mild", "low")], false);
-    row = frow("uneven receive timing", "mild", "high");
-    var g2 = grp("g2", [row], false), g3 = grp("g3", [frow("connection time", "extreme", "low")], true);
+    var g1 = grp("g1", [frow("packets_sent", "mild", "high"), frow("total_bytes", "mild", "low")], false);
+    row = frow("receive_jitter", "mild", "high");
+    var g2 = grp("g2", [row], false), g3 = grp("g3", [frow("connection_time", "extreme", "low")], true);
     box2 = g2.box; badge2 = g2.badge; set(1);
     if (!RM) { later(function () { if (!touched) set(3); }, 1700); later(function () { if (!touched) set(1); }, 3600); later(function () { if (!touched) set(2); }, 5200); }
     return { title: "Readings that move together form a group",
@@ -550,9 +555,10 @@
              "When one reading of a group is moderately off or more, the record violates that group. You never work this out. Every record lists the groups it violates."],
       important: [["What is a group?", "A few readings that normally rise and fall together. The system made the groups by itself."],
                   ["What do g1, g2, g3 mean?", "Nothing more than group 1, group 2, group 3. They have no other names."],
+                  ["What is jitter?", "How uneven the timing of the packets is. receive_jitter is the jitter on the receiving side."],
                   ["What does “violates” mean?", "One reading of the group is moderately, strongly or extremely off, so the usual pattern of the group is broken."],
                   ["Do I have to work this out?", "No. Every record shows the line “Groups this record violates”. You only read it."]],
-      body: [el("div", { "class": "grps" }, g1.box, g2.box, g3.box), el("div", { "class": "ctl" }, el("span", { text: "Set “uneven receive timing” to … high" }), picks), cap,
+      body: [el("div", { "class": "grps" }, g1.box, g2.box, g3.box), el("div", { "class": "ctl" }, el("span", { text: "Set “receive_jitter” to … high" }), picks), cap,
         el("div", { "class": "gline" }, el("span", { text: "Groups this record violates" }), chipsBox)] };
   }
   function slideRule() {
@@ -564,10 +570,10 @@
       Array.prototype.forEach.call(tog.children, function (b, j) { b.className = (j === 0) === g ? "on" : ""; });
       Array.prototype.forEach.call(tabs.children, function (b, j) { b.className = FORMS[j] === form ? "on" : ""; });
       text.textContent = EX[form]; text.className = "text" + (form === "logic" ? " logic" : "");
-      line(c1, lv === 3, "packets sent is strongly high"); line(c2, g, "the record violates g2");
+      line(c1, lv === 3, "packets_sent is strongly high"); line(c2, g, "the record violates g2");
       var fire = lv === 3 && g;
       out.className = "out " + (fire ? "fire" : "calm"); out.textContent = "";
-      add(out, [ic(fire ? "bell" : "bellOff"), el("span", { text: fire ? "Every condition is true. Alarm." : lv !== 3 && g ? "packets sent is " + LEVELS[lv - 1][1] + " high, not strongly high. No alarm." : "One condition is false. No alarm." })]);
+      add(out, [ic(fire ? "bell" : "bellOff"), el("span", { text: fire ? "Every condition is true. Alarm." : lv !== 3 && g ? "packets_sent is " + LEVELS[lv - 1][1] + " high, not strongly high. No alarm." : "One condition is false. No alarm." })]);
     }
     FORMS.forEach(function (f) { tabs.appendChild(el("button", { type: "button", text: WAYS[f], onclick: function () { touched = true; form = f; set(); } })); });
     LEVELS.forEach(function (l, j) { picks.appendChild(el("button", { type: "button", text: l[1], onclick: function () { touched = true; lv = j + 1; set(); } })); });
@@ -581,10 +587,10 @@
       important: [["What is a rule?", "An if-then that the system wrote: if a record looks like this, raise an attack alarm."],
                   ["When does a rule raise the alarm?", "Only when every one of its conditions is true for the record. One false condition means no alarm."],
                   ["Is extremely high also strongly high?", "No. The level must be exactly the one the rule names."],
-                  ["Why three ways of writing?", "The system can write a rule as logic, as a fixed sentence, or as a freer sentence. In the logic a name is written with underscores: packets_sent. Always answer from the text in front of you."]],
+                  ["Why three ways of writing?", "The system can write a rule as logic, as a fixed sentence, or as a freer sentence. Always answer from the text in front of you."]],
       body: [el("div", { "class": "rulebox" }, tabs, text),
         el("div", { "class": "twocol" },
-          el("div", { "class": "ctls" }, el("span", { "class": "lbl", text: "Change the record" }), el("div", { "class": "ctl" }, el("span", { text: "packets sent is … high" }), picks), el("div", { "class": "ctl" }, el("span", { text: "It violates g2" }), tog)),
+          el("div", { "class": "ctls" }, el("span", { "class": "lbl", text: "Change the record" }), el("div", { "class": "ctl" }, el("span", { text: "packets_sent is … high" }), picks), el("div", { "class": "ctl" }, el("span", { text: "It violates g2" }), tog)),
           el("div", { "class": "chk" }, el("ul", { "class": "checks" }, c1, c2), out))] };
   }
   var SLIDES = [slideLevels, slideGroups, slideRule];
@@ -642,10 +648,10 @@
     return storyBox(el("div", { "class": "sstage" },
       el("div", { "class": "sgrid" },
         el("div", { "class": "slot" },
-          mrec([mrow("packets sent", "elevated", "high", "1 2"), mrow("connection time", "mild", "low")], ["g1", "g2"], "1 2", "0", "2"),
-          mrec([mrow("packets sent", "extreme", "high", "3"), mrow("connection time", "mild", "low")], ["g1", "g2"], null, "3")),
+          mrec([mrow("packets_sent", "elevated", "high", "1 2"), mrow("connection_time", "mild", "low")], ["g1", "g2"], "1 2", "0", "2"),
+          mrec([mrow("packets_sent", "extreme", "high", "3"), mrow("connection_time", "mild", "low")], ["g1", "g2"], null, "3")),
         el("div", { "class": "mcard mrule", "data-at": "1" }, mtitle("bolt", "the rule"),
-          cond("IF packets sent is strongly high", [tk(true, "1", "2"), tk(false, "3")]),
+          cond("IF packets_sent is strongly high", [tk(true, "1", "2"), tk(false, "3")]),
           cond("AND the record violates g2", [tk(true, "1")]),
           cond("THEN raise the alarm", null, "then"))),
       el("div", { "class": "slot c" },
@@ -658,12 +664,12 @@
   function sceneAlarm() {
     return storyBox(el("div", { "class": "sstage" },
       el("div", { "class": "sgrid" },
-        mrec([mrow("packets sent", "elevated", "high", "2 3"), mrow("connection time", "mild", "low"), mrow("bytes received", "moderate", "high")], null, null, "0"),
+        mrec([mrow("packets_sent", "elevated", "high", "2 3"), mrow("connection_time", "mild", "low"), mrow("bytes_received", "moderate", "high")], null, null, "0"),
         el("div", { "class": "mcard malarm", "data-at": "1" }, mtitle("alert", "the alarm"),
-          el("p", { "class": "mtext" }, "This flagged record deviates from normal: the count ", el("mark", { "data-hot": "2 3" }, "\"packets sent\" is strongly high"),
-            "; the duration \"connection time\" is slightly low; the volume \"bytes received\" is moderately high."))),
+          el("p", { "class": "mtext" }, "This flagged record deviates from normal: the count ", el("mark", { "data-hot": "2 3" }, "\"packets_sent\" is strongly high"),
+            "; the duration \"connection_time\" is slightly low; the volume \"bytes_received\" is moderately high."))),
       el("div", { "class": "slot c" },
-        el("div", { "class": "mq", "data-at": "2", "data-to": "3" }, el("span", null, "What does the alarm say about ", el("code", { text: "packets sent" }), "?"),
+        el("div", { "class": "mq", "data-at": "2", "data-to": "3" }, el("span", null, "What does the alarm say about ", el("code", { text: "packets_sent" }), "?"),
           el("div", { "class": "mtiles" }, LEVELS.map(function (l, j) { return el("span", { "class": "mtile", "data-hot": j === 2 ? "3" : null, text: l[1] }); }), el("i", { text: "high" }))),
         el("div", { "class": "choice", "data-at": "4" }, fake("an attack", "alert"), fake("not an attack", "shieldOk"), fake("I cannot tell", "question")))),
       ["A flagged record arrives.", "The system describes it in words. This text is the alarm.", "Question 1 asks about one reading of the record.",
@@ -673,7 +679,7 @@
     function meter(cls, n, label, w) { return el("div", { "class": "meter " + cls }, el("b", { text: n }), el("span", { text: label }), el("i", { style: "--w:" + w + "%" })); }
     return storyBox(el("div", { "class": "sstage" },
       el("div", { "class": "confs", "data-at": "0" }, [0, 1, 2].map(function () { return el("span", { "class": "conf" }, ic("layers"), ic("check", "ok")); }), el("small", { text: "confirmed by the operator" })),
-      el("div", { "class": "mcard mrule", "data-at": "1" }, mtitle("pencil", "a new rule"), cond("IF packets sent is strongly high", null), cond("THEN raise the alarm", null, "then")),
+      el("div", { "class": "mcard mrule", "data-at": "1" }, mtitle("pencil", "a new rule"), cond("IF packets_sent is strongly high", null), cond("THEN raise the alarm", null, "then")),
       el("div", { "class": "mtest", "data-at": "2" }, meter("bad", "120", "of 100,000 normal records stopped by mistake", 12), meter("good", "80", "of 100 attack records caught", 80)),
       el("div", { "class": "slot c" },
         el("div", { "class": "choice", "data-at": "3", "data-to": "3" }, fake("Accept", "check"), fake("Reject", "x")),
