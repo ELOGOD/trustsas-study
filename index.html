@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#070b18">
 <title>TrustSAS Study</title>
-<script>try { if (localStorage.getItem("sas_v6_s12a_look") === "light" || /[?&]theme=light(&|$)/.test(location.search)) document.documentElement.setAttribute("data-theme", "light"); } catch (e) {}</script>
+<script>try { var q = /[?&]theme=(light|dark)(&|$)/.exec(location.search), l = localStorage.getItem("sas_v6_s12a_look"), h = new Date().getHours(), t = q ? q[1] : (l === "light" || l === "dark") ? l : (h >= 6 && h < 18) ? "light" : "dark"; if (t === "light") document.documentElement.setAttribute("data-theme", "light"); } catch (e) {}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>

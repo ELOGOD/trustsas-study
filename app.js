@@ -28,10 +28,14 @@
       var on = b.getAttribute("data-look") === t; b.className = on ? "on" : ""; b.setAttribute("aria-pressed", on ? "true" : "false");
     });
   }
-  (function () {
-    var m = /[?&]theme=(light|dark)(?=&|$)/.exec(QS), t = m ? m[1] : null;
-    if (!t) { try { t = localStorage.getItem(TKEY); } catch (e) { t = null; } }
-    paint(t === "light" ? "light" : "dark");
+  // The look at the start: the one in the link, else the one this person chose before, else by the clock of the device
+  // (6:00 to 17:59 the coffee break, 18:00 to 5:59 the night shift).
+  var LOOK_FROM = (function () {
+    var m = /[?&]theme=(light|dark)(?=&|$)/.exec(QS), t = m ? m[1] : null, from = "link", h;
+    if (!t) { try { t = localStorage.getItem(TKEY); } catch (e) { t = null; } from = "choice"; }
+    if (t !== "light" && t !== "dark") { h = new Date().getHours(); t = h >= 6 && h < 18 ? "light" : "dark"; from = "clock"; }
+    paint(t);
+    return from;
   })();
   var STEPS = ["welcome", "system", "brief", "practice", "introA", "A", "introB", "B", "introC", "C", "D", "about", "finish"];
   var PARTS = [["A", "Rules"], ["B", "Alarms"], ["C", "Your call"]];
@@ -58,7 +62,7 @@
   function fresh() {
     return { study: IT.study, items_version: IT.version, page: PAGE, dev: !!IT.dev, review: REVIEW, participant: null, seed: null, row: null, rotation: null,
              order: null, started_at: null, finished_at: null, step: 0, tut: 0, resumed: 0, screen: null, background: {}, practice: [], A: [], B: [], C: [],
-             at: {}, bq: 1, theme: look(), theme_switches: 0, help: {}, comments: {}, D: {} };
+             at: {}, bq: 1, theme: look(), theme_from: LOOK_FROM, theme_switches: 0, help: {}, comments: {}, D: {} };
   }
   function load() { try { var t = localStorage.getItem(KEY); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* the page works without storage */ } }
@@ -100,7 +104,7 @@
     if (t === look()) return;
     paint(t);
     try { localStorage.setItem(TKEY, t); } catch (e) { /* the look is not remembered */ }
-    S.theme = t; S.theme_switches = (S.theme_switches || 0) + 1; save();
+    S.theme = t; S.theme_from = "choice"; S.theme_switches = (S.theme_switches || 0) + 1; save();
     if (STEPS[S.step] === "welcome" || STEPS[S.step] === "finish") render();
   }
   function lookButtons(cls) {
@@ -525,8 +529,8 @@
                   ["How are the names written?", "As plain words joined by underscores, like packets_sent or connection_time. A name is written the same way everywhere."],
                   ["Lower or higher than what?", "Than what is normal for this machine. The line in the middle is normal."],
                   ["Why two words for one step?", "The system has its own word for each step: mild = slightly, moderate = moderately, elevated = strongly, extreme = extremely. You will meet both."]],
-      body: [el("div", { "class": "rd demo" }, el("div", { "class": "nm" }, el("b", { text: "packets_sent" }), el("small", { text: "one reading of a record" })),
-        el("div", { "class": "axl" }, el("span", { "class": "lo", text: "lower" }), el("span", { "class": "no", text: "normal" }), el("span", { "class": "hi", text: "higher" }))), g, cap, wd,
+      body: [el("div", { "class": "rd demo" }, el("div", { "class": "nm" }, el("b", { text: "packets_sent" }), el("small", { text: "one reading of a record" }))),
+        el("div", { "class": "axl wide" }, el("span", { "class": "lo", text: "← lower than normal" }), el("span", { "class": "no", text: "normal" }), el("span", { "class": "hi", text: "higher than normal →" })), g, cap, wd,
         el("p", { "class": "try" }, ic("cursor"), "Tap a block to try it")] };
   }
   function slideGroups() {

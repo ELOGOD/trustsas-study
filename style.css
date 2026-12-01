@@ -704,3 +704,10 @@ h2 + .lead { margin-top: 8px; }
 .remind.plain { border: 1px dashed var(--line2); background: none; animation: none; }
 .remind.plain summary { color: var(--ink3); }
 .remind.plain summary .tap, .remind.plain summary .chev { display: none; }
+
+/* the first briefing picture: the three labels stand over the part of the scale they name */
+.rd.demo { grid-template-columns: minmax(0, 1fr); }
+.axl.wide { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 0 8px; margin-bottom: -8px; font-size: .64rem; }
+.axl.wide .lo, .axl.wide .hi { text-align: center; }
+.axl.wide .no { position: relative; padding-bottom: 7px; }
+.axl.wide .no::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 5px; background: var(--ink3); }
