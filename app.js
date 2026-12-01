@@ -2,7 +2,8 @@
    One page in two looks that the participant chooses: the night shift (dark) and the coffee break (light). The questions are the same.
    A static page. Answers stay in this browser and leave it only as the results file the participant sends.
    The items come from items_public.js, which holds no answer key; only the three practice items below are scored here.
-   What is shown as a rule or an alarm is the item's text, unchanged and set the same way for every form. */
+   What is shown as a rule or an alarm is the item's text, set the same way for every form. The readings carry plain names,
+   which s12a_short.py puts into every form alike; the page changes no text. */
 (function () {
   "use strict";
   var IT = window.STUDY_ITEMS, FORMS = IT.forms, PAGE = "3", KEY = "sas_v6_s12a_" + IT.version + "_page" + PAGE;
@@ -32,23 +33,11 @@
     if (!t) { try { t = localStorage.getItem(TKEY); } catch (e) { t = null; } }
     paint(t === "light" ? "light" : "dark");
   })();
-  var STEPS = ["welcome", "brief", "practice", "introA", "A", "introB", "B", "introC", "C", "D", "about", "finish"];
+  var STEPS = ["welcome", "system", "brief", "practice", "introA", "A", "introB", "B", "introC", "C", "D", "about", "finish"];
   var PARTS = [["A", "Rules"], ["B", "Alarms"], ["C", "Your call"]];
   var TOTAL = IT.A.length + IT.B.length + IT.C.length;
   var LEVELS = [["mild", "slightly"], ["moderate", "moderately"], ["elevated", "strongly"], ["extreme", "extremely"]];
   var LIDX = { mild: 1, moderate: 2, elevated: 3, extreme: 4 }, ADV = { mild: "slightly", moderate: "moderately", elevated: "strongly", extreme: "extremely" };
-  // a plain word beside a field's name, the same in every form; the name itself is never changed
-  var GLOSS = {
-    SrcPkts: "packets sent", DstPkts: "packets received", TotPkts: "packets in total", SrcBytes: "bytes sent", DstBytes: "bytes received", TotBytes: "bytes in total",
-    Load: "bits per second", SrcLoad: "bits per second, sent", DstLoad: "bits per second, received", Rate: "packets per second", SrcRate: "packets per second, sent",
-    DstRate: "packets per second, received", Loss: "packets lost", SrcLoss: "packets lost, sent", DstLoss: "packets lost, received", pLoss: "share of packets lost",
-    SrcJitter: "jitter, sending side", DstJitter: "jitter, receiving side", SIntPkt: "gap between packets, sent", DIntPkt: "gap between packets, received",
-    Dur: "duration", TcpRtt: "round-trip time", SynAck: "handshake time", SAppBytes: "application bytes sent", DAppBytes: "application bytes received",
-    TotAppByte: "application bytes in total", sMeanPktSz: "mean packet size, sent", dMeanPktSz: "mean packet size, received", sTos: "type of service",
-    Duration: "duration", Scr_bytes: "bytes sent", Des_bytes: "bytes received", missed_bytes: "bytes missed", Is_SYN_ACK: "handshake reply",
-    is_with_payload: "carries a payload", Scr_pkts: "packets sent", byte_rate: "bytes per second", Scr_packts_ratio: "packet ratio, sending side",
-    Des_bytes_ratio: "byte ratio, receiving side"
-  };
   var t0 = 0, hidden = 0, timers = [], keys = {};
   var S = load() || fresh();
   if (!S.at) S.at = {};
@@ -156,6 +145,11 @@
   var ICONS = {
     moon: '<path d="M20 14.500A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/>',
     cup: '<path d="M5 9h11v4.500a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.500a2.500 2.500 0 0 1 0 5H16"/><path d="M8.500 3c0 1 1 1.200 1 2.200s-1 1.200-1 2.200M12.500 3c0 1 1 1.200 1 2.200s-1 1.200-1 2.200"/>',
+    net: '<circle cx="12" cy="5" r="2.500"/><circle cx="5" cy="19" r="2.500"/><circle cx="19" cy="19" r="2.500"/><path d="M12 7.500v4M12 11.500l-5.300 5.400M12 11.500l5.300 5.400"/>',
+    radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12l6.300-6.300"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    pencil: '<path d="M4 20l1-4L16.500 4.500l3 3L8 19z"/><path d="M14 7l3 3"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/>',
     arrowR: '<path d="M5 12h14M13 6l6 6-6 6"/>', arrowL: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -229,7 +223,7 @@
   function recordCard(rec, mark) {
     var rows = rec.statements.map(function (s, k) {
       return el("div", { "class": "rd " + s[2] + (mark === s[0] ? " mark" : ""), style: "--k:" + k },
-        el("div", { "class": "nm" }, el("b", { text: s[0] }), GLOSS[s[0]] ? el("small", { text: GLOSS[s[0]] }) : null),
+        el("div", { "class": "nm" }, el("b", { text: s[0] })),
         gauge(s[1], s[2]),
         el("div", { "class": "val" }, el("b", { text: ADV[s[1]] + " " + s[2] }), el("code", { text: s[1] })));
     });
@@ -238,12 +232,7 @@
     return panel("record", el("div", { "class": "ph" }, ic("layers"), el("span", { text: "The flagged record" }), el("em", { text: sub })),
       el("div", { "class": "rd axis" }, el("span"), el("div", { "class": "axl" }, el("span", { "class": "lo", text: "lower" }), el("span"), el("span", { "class": "hi", text: "higher" })), el("span")),
       el("div", { "class": "rds" }, rows),
-      el("div", { "class": "gline" + (mark === "groups" ? " mark" : "") }, el("span", { text: "Groups it violates" }), el("span", { "class": "chips" }, chips)));
-  }
-  function reminder() {
-    return el("details", { "class": "remind" }, el("summary", null, ic("question"), el("span", { text: "Reminder" })),
-      el("div", { "class": "words" }, LEVELS.map(function (lv, i) { return el("span", null, bars(i + 1), el("code", { text: lv[0] }), el("i", { text: "= " + lv[1] })); })),
-      p("A rule raises the alarm only if every condition holds. A level must match exactly."));
+      el("div", { "class": "gline" + (mark === "groups" ? " mark" : "") }, el("span", { text: "Groups this record violates" }), el("span", { "class": "chips" }, chips)));
   }
   function skip() { return REVIEW ? el("p", { "class": "rv" }, go("Skip this part (review only)", next, "small")) : null; }
   function ruleAnswer(onanswer, chosen, foot) {
@@ -279,9 +268,9 @@
   function scene() {
     var cv = el("canvas"), toast = el("div", { "class": "toast" }, el("div", { "class": "ti" }, el("i"), el("b", { text: "All normal" })),
       el("div", { "class": "th" }, ic("alert"), el("b", { text: "Flagged" }), el("span", { text: "ROBOT-2" })),
-      el("div", { "class": "tr" }, el("code", { text: "Dur" }), gauge("extreme", "low", "tiny"), el("span", { text: "extremely low" })),
-      el("div", { "class": "tr" }, el("code", { text: "SrcPkts" }), gauge("elevated", "high", "tiny"), el("span", { text: "strongly high" })),
-      el("div", { "class": "tr" }, el("code", { text: "DstJitter" }), gauge("mild", "high", "tiny"), el("span", { text: "slightly high" })));
+      el("div", { "class": "tr" }, el("code", { text: "connection time" }), gauge("extreme", "low", "tiny"), el("span", { text: "extremely low" })),
+      el("div", { "class": "tr" }, el("code", { text: "packets sent" }), gauge("elevated", "high", "tiny"), el("span", { text: "strongly high" })),
+      el("div", { "class": "tr" }, el("code", { text: "bytes received" }), gauge("mild", "high", "tiny"), el("span", { text: "slightly high" })));
     var box = el("div", { "class": "scene", "aria-hidden": "true" }, cv, toast);
     var ctx = cv.getContext("2d"), W = 0, H = 0, dpr = Math.min(2, window.devicePixelRatio || 1), parts = [], last = 0, tick = 0, pulse = 0, spawn = 0, bad = 2.2, r = rnd(7);
     var NODES = [["PLC-1", 0.15], ["ROBOT-2", 0.385], ["SENSOR-3", 0.615], ["PUMP-4", 0.85]];
@@ -381,21 +370,21 @@
 
   // ---------------------------------------------------------------- welcome
   var EX = {
-    logic: "attack :- obs(SrcPkts,elevated,high), violated(g2).",
-    "fixed wording": "Raise an attack alarm for a flagged record when the count \"SrcPkts\" is strongly high and some field of requirement group g2 (\"DstJitter\") deviates at least moderately.",
-    "language model": "An attack alarm is raised for a flagged record if the count \"SrcPkts\" is strongly high and requirement group g2 is violated."
+    logic: "attack :- obs(packets_sent,elevated,high), violated(g2).",
+    "fixed wording": "Raise an attack alarm for a flagged record when the count \"packets sent\" is strongly high and some field of requirement group g2 (\"uneven receive timing\") deviates at least moderately.",
+    "language model": "An attack alarm is raised for a flagged record if the count \"packets sent\" is strongly high and requirement group g2 is violated."
   };
   var WAYS = { logic: "Logic", "fixed wording": "Sentence", "language model": "Freer sentence" };
   var PRACTICE = [
     { id: "P1", form: "fixed wording", rule: EX["fixed wording"], mark: "groups",
-      record: { statements: [["SrcPkts", "elevated", "high"], ["TotBytes", "mild", "high"], ["DstJitter", "moderate", "high"], ["Dur", "mild", "low"]], violated: ["g1", "g2"] }, fires: true,
-      why: "SrcPkts is strongly high, and g2 is among the groups the record violates. Both conditions hold, so the alarm is raised." },
-    { id: "P2", form: "logic", rule: "attack :- obs(Dur,moderate,low).", mark: "Dur",
-      record: { statements: [["SrcPkts", "mild", "high"], ["DstJitter", "mild", "low"], ["Dur", "extreme", "low"]], violated: ["g3"] }, fires: false,
-      why: "The rule wants Dur at exactly moderate. The record shows Dur at extreme. A level must match exactly, so no alarm." },
-    { id: "P3", form: "language model", rule: "An attack alarm is raised for a flagged record if the jitter \"DstJitter\" is moderately high and requirement group g1 is violated.", mark: "groups",
-      record: { statements: [["DstJitter", "moderate", "high"], ["SrcPkts", "mild", "high"], ["TotBytes", "mild", "low"], ["Dur", "elevated", "low"]], violated: ["g2", "g3"] }, fires: false,
-      why: "DstJitter is moderately high, so the first condition holds. But g1 is not among the groups the record violates. One condition fails, so no alarm." }
+      record: { statements: [["packets sent", "elevated", "high"], ["bytes in total", "mild", "high"], ["uneven receive timing", "moderate", "high"], ["connection time", "mild", "low"]], violated: ["g1", "g2"] }, fires: true,
+      why: "“packets sent” is strongly high, and g2 is among the groups this record violates. Both conditions are true, so the rule raises the alarm." },
+    { id: "P2", form: "logic", rule: "attack :- obs(connection_time,moderate,low).", mark: "connection time",
+      record: { statements: [["packets sent", "mild", "high"], ["uneven receive timing", "mild", "low"], ["connection time", "extreme", "low"]], violated: ["g3"] }, fires: false,
+      why: "The rule asks for connection_time at exactly moderate, that is moderately low. The record shows extreme, that is extremely low. The level must match exactly, so there is no alarm." },
+    { id: "P3", form: "language model", rule: "An attack alarm is raised for a flagged record if the jitter \"uneven receive timing\" is moderately high and requirement group g1 is violated.", mark: "groups",
+      record: { statements: [["uneven receive timing", "moderate", "high"], ["packets sent", "mild", "high"], ["bytes in total", "mild", "low"], ["connection time", "elevated", "low"]], violated: ["g2", "g3"] }, fires: false,
+      why: "“uneven receive timing” is moderately high, so the first condition is true. But g1 is not among the groups this record violates. One condition is false, so there is no alarm." }
   ];
 
   function welcome() {
@@ -407,26 +396,112 @@
     show(IT.dev ? el("div", { "class": "dev", text: "Test version with stand-in items. Not for participants." }) : null,
       el("section", { "class": "hero" },
         el("div", { "class": "htext" },
-          el("span", { "class": "eyebrow" }, el("i"), "A short study · about 12 minutes"),
+          el("span", { "class": "eyebrow" }, el("i"), "A short study · about 15 minutes"),
           el("h1", null, L.h1[0], el("em", { text: L.h1[1] }), L.h1[2]),
           p("A security system guards a factory network. " + L.lead + TOTAL + " alarms and rules. Can you read them?", "lead"),
-          el("div", { "class": "facts" }, fact("clock", "12 minutes", L.fact), fact("cursor", "Only clicks", "no typing, no test of you"), fact("eyeOff", "Anonymous", "no name, nothing to fill in")),
+          el("div", { "class": "facts" }, fact("clock", "15 minutes", L.fact), fact("cursor", "Only clicks", "no typing, no test of you"), fact("eyeOff", "Anonymous", "no name, nothing to fill in")),
           el("div", { "class": "lookrow" }, el("span", { text: "Pick your look" }), lookButtons("look")),
           el("div", { "class": "startrow" }, start),
-          el("p", { "class": "consent" }, "Starting means you agree to take part. Your clicks and their timing are recorded. They stay in this browser until you send a small file at the end. Close the page to stop at any time. Results are reported as counts in a research paper, and a comment may be quoted without a name.")),
+          el("p", { "class": "consent" }, "Starting means you agree to take part. Your answers are used for academic research only. Your clicks and their timing are recorded. They stay in this browser until you send a small file at the end. Close the page to stop at any time. Results are reported as counts in a research paper, and a comment may be quoted without a name.")),
         scene()));
+  }
+
+  // ---------------------------------------------------------------- a small stage that plays a few steps in a loop
+  // Inside the box, an element with data-at="k" is shown from step k on (until data-to, if it has one), and an element with
+  // data-hot="j k" is lit at the steps j and k. The line under the stage says what the step shows; a mark jumps to a step.
+  function play(box, caps, ms) {
+    var n = caps.length, k = 0, hold = 0, cap = el("p", { "class": "scap" }), dots = el("div", { "class": "sdots" });
+    function set(i) {
+      k = i; box.setAttribute("data-step", String(i));
+      Array.prototype.forEach.call(box.querySelectorAll("[data-at]"), function (e) {
+        var a = +e.getAttribute("data-at"), to = e.hasAttribute("data-to") ? +e.getAttribute("data-to") : n;
+        e.classList.toggle("in", i >= a && i <= to);
+      });
+      Array.prototype.forEach.call(box.querySelectorAll("[data-hot]"), function (e) { e.classList.toggle("hot", (" " + e.getAttribute("data-hot") + " ").indexOf(" " + i + " ") >= 0); });
+      Array.prototype.forEach.call(dots.children, function (b, j) { b.className = j === i ? "on" : j < i ? "was" : ""; });
+      cap.textContent = ""; add(cap, [el("b", { text: String(i + 1) }), el("span", { text: caps[i] })]);
+    }
+    caps.forEach(function (c, j) { dots.appendChild(el("button", { type: "button", "aria-label": "Step " + (j + 1), title: "Step " + (j + 1), onclick: function () { hold = performance.now() + 7000; set(j); } })); });
+    function tick() { if (!box.isConnected) return; if (performance.now() >= hold) set((k + 1) % n); later(tick, k === n - 1 ? ms * 1.7 : ms); }
+    if (RM) {
+      set(n - 1); cap.textContent = ""; cap.className = "scap all"; dots.hidden = true;
+      add(cap, el("ol", null, caps.map(function (c) { return el("li", { text: c }); })));
+    } else { set(0); later(tick, ms); }
+    return el("div", { "class": "sfoot" }, cap, dots);
+  }
+
+  // ---------------------------------------------------------------- boxes that start open: Important, Reminder
+  var SHUT = {};
+  function fold(id, title, icon, body, cls) {
+    var d = el("details", { "class": "remind " + (cls || "") }, el("summary", null, ic(icon), el("span", { text: title }), el("i", { "class": "chev", "aria-hidden": "true" })), body);
+    d.open = !SHUT[id];
+    d.addEventListener("toggle", function () { SHUT[id] = !d.open; });
+    return d;
+  }
+  function qa(pairs) { return el("dl", { "class": "qa2" }, pairs.map(function (x) { return el("div", null, el("dt", { text: x[0] }), el("dd", { text: x[1] })); })); }
+  function how(list) { return el("ol", { "class": "how" }, list.map(function (t) { return el("li", { text: t }); })); }
+  function words() { return el("div", { "class": "words" }, LEVELS.map(function (lv, i) { return el("span", null, bars(i + 1), el("code", { text: lv[0] }), el("i", { text: "= " + lv[1] })); })); }
+  function reminder() {
+    return fold("rA", "Reminder", "question", [
+      how(["Read the rule. Which reading does it name, and which level?", "Find that reading in the flagged record.", "Everything matches exactly: Alarm. Anything does not match: No alarm."]),
+      p("If the rule names a group, such as g2, look at “Groups this record violates”.", "hint"), words()]);
+  }
+  function reminderB() {
+    return fold("rB", "Reminder", "question", [
+      how(["The alarm is the system's description of one flagged record.", "Question 1: find the reading named in the question inside the alarm. Choose the level the alarm gives for it. If the alarm gives none, choose “The alarm does not say”.",
+           "Question 2: judge from the alarm alone. “I cannot tell” is a fair answer."]), words()]);
+  }
+  function reminderC() {
+    return fold("rC", "Reminder", "question", [
+      how(["Accept means: from now on the rule handles the records it matches alone. Nobody looks at them.", "Red number: normal records the rule would stop by mistake. Lower is better.",
+           "Green number: of 100 later records of its attack, how many the rule catches. Higher is better.", "There is no right or wrong answer. Decide as you would on the job."])]);
+  }
+
+  // ---------------------------------------------------------------- how the system works, and what the study asks
+  function system() {
+    header("How it works");
+    keys.enter = next;
+    var N = [["net", "Factory network", "machines send data"], ["radar", "Detector", "flags what is unusual"], ["chat", "Alarm", "the record in words"],
+             ["user", "Operator", "confirms or rejects"], ["pencil", "New rule", "learned from confirmed cases"], ["bolt", "Rule works alone", "after it passed a test"]];
+    var flow = el("div", { "class": "flow" }, el("div", { "class": "loop", "data-hot": "5" }, el("span", { text: "next time the rule answers the alarm, no person needed" })),
+      N.map(function (x, i) {
+        return el("div", { "class": "fnode" + (i === 3 ? " me" : ""), "data-at": String(i), "data-hot": String(i) }, i === 3 ? el("em", { text: "you" }) : null, ic(x[0]), el("b", { text: x[1] }), el("small", { text: x[2] }),
+          i < N.length - 1 ? el("i", { "class": "wire", "data-hot": String(i + 1) }, el("i")) : null);
+      }));
+    var box = el("div", { "class": "sys" });
+    box.appendChild(flow);
+    box.insertBefore(play(box, ["Machines in a factory send data all day.", "A detector watches the data. What looks unusual is flagged.",
+      "The system describes the flagged record in words. That text is an alarm.", "A person, the operator, reads the alarm and decides: attack or not.",
+      "When the operator has confirmed the same kind of attack several times, the system writes a rule for it.",
+      "The rule is tested. If it passes, it handles such records alone, and the operator has less to do."], 3000), flow);
+    function card(x) {
+      return el("div", { "class": "pcard" }, el("div", { "class": "mi", "aria-hidden": "true" }, ic(x[2]), el("i", { "class": "arr" }), el("span", { "class": "end " + x[4] }, ic(x[3]))),
+        el("span", { "class": "eyebrow" }, el("i"), "Part " + x[0] + " · " + x[1]), el("b", { text: x[5] }), el("small", { text: x[6] }));
+    }
+    show(el("div", { "class": "kick" }, el("span", { "class": "eyebrow" }, el("i"), "Before you start")),
+      el("h2", { text: "How the system works" }), p("A security system guards a factory network. This is its loop, in six steps.", "lead"),
+      el("div", { "class": "sysw" }, box,
+        el("div", { "class": "you" }, el("i", { "class": "tail", "aria-hidden": "true" }),
+          el("div", { "class": "yhead" }, el("span", { "class": "yic" }, ic("user")),
+            el("div", null, el("h3", { text: "In this study, you are the operator." }), p("We want to find out one thing: can a person read what the system writes? There are three short parts."))),
+          el("div", { "class": "parts3" }, [
+            ["1", "Rules", "list", "bell", "ring", "Does the rule raise the alarm?", "You see a rule and a flagged record. We learn if people can tell when a rule applies."],
+            ["2", "Alarms", "chat", "question", "float", "What does the alarm say?", "You read an alarm. We learn if people read it the way the system meant it."],
+            ["3", "Your call", "pencil", "check", "beat", "Accept a new rule, or reject it?", "The system shows a rule it learned. We learn which rules people would trust."]].map(card)),
+          p("Rules and alarms are written in three different ways. We compare which way is easiest to read. This is not a test of you.", "hint"))),
+      el("div", { "class": "navrow end" }, go("Continue", next, "go xl", "arrowR")));
   }
 
   // ---------------------------------------------------------------- the briefing: three pictures to try
   function slideLevels() {
     var cap = el("p", { "class": "cap" }), g = el("div", { "class": "gauge big" }), cells = [], touched = false, k = 2;
     var seq = [["high", 1], ["high", 2], ["high", 3], ["high", 4], ["low", 1], ["low", 2], ["low", 3], ["low", 4]];
-    var words = el("div", { "class": "words big" }, LEVELS.map(function (lv, j) { return el("span", { "data-n": String(j + 1) }, bars(j + 1), el("code", { text: lv[0] }), el("i", { text: "= " + lv[1] })); }));
+    var wd = el("div", { "class": "words big" }, LEVELS.map(function (lv, j) { return el("span", { "data-n": String(j + 1) }, bars(j + 1), el("code", { text: lv[0] }), el("i", { text: "= " + lv[1] })); }));
     function set(dir, n) {
       cells.forEach(function (c) { c.b.className = "c " + (c.dir === "low" ? "lo" : "hi") + (c.dir === dir && c.n <= n ? (c.n === n ? " end" : " on") : ""); });
       cap.textContent = "";
-      add(cap, [el("code", { text: "SrcPkts" }), " is ", el("b", { "class": dir, text: LEVELS[n - 1][1] + " " + dir }), ". The system's own word for this level is ", el("code", { text: LEVELS[n - 1][0] }), "."]);
-      Array.prototype.forEach.call(words.children, function (w, j) { w.className = j === n - 1 ? "on" : ""; });
+      add(cap, [el("code", { text: "packets sent" }), " is ", el("b", { "class": dir, text: LEVELS[n - 1][1] + " " + dir }), ". The system's own word for this step is ", el("code", { text: LEVELS[n - 1][0] }), "."]);
+      Array.prototype.forEach.call(wd.children, function (w, j) { w.className = j === n - 1 ? "on" : ""; });
     }
     function cell(dir, n) {
       var b = el("button", { type: "button", "class": "c", style: "--d:" + n, "aria-label": LEVELS[n - 1][1] + " " + dir, onclick: function () { touched = true; set(dir, n); } });
@@ -438,10 +513,15 @@
     set("high", 3);
     function tick() { if (touched) return; k = (k + 1) % seq.length; set(seq[k][0], seq[k][1]); later(tick, 1000); }
     if (!RM) later(tick, 1500);
-    return { title: "Every reading is compared with normal",
-      text: ["The system knows what is normal for each machine. For a flagged record it shows how far each reading is from that: lower or higher, in four steps.", "Each step has two names. A small grey word tells you what a reading is."],
-      body: [el("div", { "class": "rd demo" }, el("div", { "class": "nm" }, el("b", { text: "SrcPkts" }), el("small", { text: GLOSS.SrcPkts })),
-        el("div", { "class": "axl" }, el("span", { "class": "lo", text: "lower" }), el("span", { "class": "no", text: "normal" }), el("span", { "class": "hi", text: "higher" }))), g, cap, words,
+    return { title: "A reading is compared with normal",
+      text: ["A record is one conversation between two machines. The system sums it up in a few readings, such as packets sent.",
+             "For every reading it shows one thing: is it lower or higher than normal, and how far. There are four steps."],
+      important: [["What is a record?", "One conversation between two machines on the network, summed up in a few numbers."],
+                  ["What is a reading?", "One of these numbers, for example the packets sent."],
+                  ["Lower or higher than what?", "Than what is normal for this machine. The line in the middle is normal."],
+                  ["Why two words for one step?", "The system has its own word for each step: mild = slightly, moderate = moderately, elevated = strongly, extreme = extremely. You will meet both."]],
+      body: [el("div", { "class": "rd demo" }, el("div", { "class": "nm" }, el("b", { text: "packets sent" }), el("small", { text: "one reading of a record" })),
+        el("div", { "class": "axl" }, el("span", { "class": "lo", text: "lower" }), el("span", { "class": "no", text: "normal" }), el("span", { "class": "hi", text: "higher" }))), g, cap, wd,
         el("p", { "class": "try" }, ic("cursor"), "Tap a block to try it")] };
   }
   function slideGroups() {
@@ -453,22 +533,27 @@
       return { box: el("div", { "class": "grp" + (violated ? " bad" : "") }, el("div", { "class": "gh" }, el("b", { text: name }), bd), rows), badge: bd };
     }
     function set(n) {
-      var f = frow("DstJitter", LEVELS[n - 1][0], "high"); f.className += " me"; row.parentNode.replaceChild(f, row); row = f;
+      var f = frow("uneven receive timing", LEVELS[n - 1][0], "high"); f.className += " me"; row.parentNode.replaceChild(f, row); row = f;
       box2.className = "grp" + (n >= 2 ? " bad" : ""); badge2.textContent = n >= 2 ? "violated" : "fine";
       Array.prototype.forEach.call(picks.children, function (b, j) { b.className = j === n - 1 ? "on" : ""; });
       chipsBox.textContent = ""; add(chipsBox, (n >= 2 ? ["g2", "g3"] : ["g3"]).map(function (x) { return el("span", { "class": "chip", text: x }); }));
-      cap.textContent = n >= 2 ? "DstJitter is " + LEVELS[n - 1][0] + ". That is moderate or more, so the record violates g2." : "DstJitter is only mild. Nothing in g2 is moderate or more, so g2 is fine.";
+      cap.textContent = n >= 2 ? "The reading is " + LEVELS[n - 1][1] + " high. That is moderately or more, so the record violates g2." : "The reading is only slightly high. Nothing in g2 is moderately off or more, so g2 is fine.";
     }
-    LEVELS.forEach(function (l, j) { picks.appendChild(el("button", { type: "button", text: l[0], onclick: function () { touched = true; set(j + 1); } })); });
-    var g1 = grp("g1", [frow("SrcPkts", "mild", "high"), frow("TotBytes", "mild", "low")], false);
-    row = frow("DstJitter", "mild", "high");
-    var g2 = grp("g2", [row], false), g3 = grp("g3", [frow("Dur", "extreme", "low")], true);
+    LEVELS.forEach(function (l, j) { picks.appendChild(el("button", { type: "button", text: l[1], onclick: function () { touched = true; set(j + 1); } })); });
+    var g1 = grp("g1", [frow("packets sent", "mild", "high"), frow("bytes in total", "mild", "low")], false);
+    row = frow("uneven receive timing", "mild", "high");
+    var g2 = grp("g2", [row], false), g3 = grp("g3", [frow("connection time", "extreme", "low")], true);
     box2 = g2.box; badge2 = g2.badge; set(1);
     if (!RM) { later(function () { if (!touched) set(3); }, 1700); later(function () { if (!touched) set(1); }, 3600); later(function () { if (!touched) set(2); }, 5200); }
     return { title: "Readings that move together form a group",
-      text: ["The system sorted the readings into groups by itself and numbered them g1, g2, g3. The groups have no other names.", "A record violates a group when one reading of that group is moderate or more. You never work this out: every record lists the groups it violates."],
-      body: [el("div", { "class": "grps" }, g1.box, g2.box, g3.box), el("div", { "class": "ctl" }, el("span", { text: "Set DstJitter to" }), picks), cap,
-        el("div", { "class": "gline" }, el("span", { text: "Groups it violates" }), chipsBox)] };
+      text: ["The system sorted the readings into groups and called them g1, g2, g3. These are only labels.",
+             "When one reading of a group is moderately off or more, the record violates that group. You never work this out. Every record lists the groups it violates."],
+      important: [["What is a group?", "A few readings that normally rise and fall together. The system made the groups by itself."],
+                  ["What do g1, g2, g3 mean?", "Nothing more than group 1, group 2, group 3. They have no other names."],
+                  ["What does “violates” mean?", "One reading of the group is moderately, strongly or extremely off, so the usual pattern of the group is broken."],
+                  ["Do I have to work this out?", "No. Every record shows the line “Groups this record violates”. You only read it."]],
+      body: [el("div", { "class": "grps" }, g1.box, g2.box, g3.box), el("div", { "class": "ctl" }, el("span", { text: "Set “uneven receive timing” to … high" }), picks), cap,
+        el("div", { "class": "gline" }, el("span", { text: "Groups this record violates" }), chipsBox)] };
   }
   function slideRule() {
     var lv = 3, g = true, form = "fixed wording", c1 = el("li"), c2 = el("li"), out = el("div", { "class": "out" }), text = el("p", { "class": "text" }), touched = false;
@@ -479,10 +564,10 @@
       Array.prototype.forEach.call(tog.children, function (b, j) { b.className = (j === 0) === g ? "on" : ""; });
       Array.prototype.forEach.call(tabs.children, function (b, j) { b.className = FORMS[j] === form ? "on" : ""; });
       text.textContent = EX[form]; text.className = "text" + (form === "logic" ? " logic" : "");
-      line(c1, lv === 3, "SrcPkts is strongly high"); line(c2, g, "the record violates g2");
+      line(c1, lv === 3, "packets sent is strongly high"); line(c2, g, "the record violates g2");
       var fire = lv === 3 && g;
       out.className = "out " + (fire ? "fire" : "calm"); out.textContent = "";
-      add(out, [ic(fire ? "bell" : "bellOff"), el("span", { text: fire ? "Every condition holds. Alarm." : lv !== 3 && g ? "SrcPkts is " + LEVELS[lv - 1][1] + " high, not strongly high. No alarm." : "One condition fails. No alarm." })]);
+      add(out, [ic(fire ? "bell" : "bellOff"), el("span", { text: fire ? "Every condition is true. Alarm." : lv !== 3 && g ? "packets sent is " + LEVELS[lv - 1][1] + " high, not strongly high. No alarm." : "One condition is false. No alarm." })]);
     }
     FORMS.forEach(function (f) { tabs.appendChild(el("button", { type: "button", text: WAYS[f], onclick: function () { touched = true; form = f; set(); } })); });
     LEVELS.forEach(function (l, j) { picks.appendChild(el("button", { type: "button", text: l[1], onclick: function () { touched = true; lv = j + 1; set(); } })); });
@@ -490,11 +575,16 @@
     set();
     if (!RM) { later(function () { if (!touched) { form = "logic"; set(); } }, 2000); later(function () { if (!touched) { form = "language model"; set(); } }, 4000);
                later(function () { if (!touched) { lv = 4; set(); } }, 6000); later(function () { if (!touched) { lv = 3; form = "fixed wording"; set(); } }, 8200); }
-    return { title: "A rule is a short checklist",
-      text: ["A rule raises the alarm only if every condition holds. A level must match exactly: extremely high is not strongly high.", "You will meet rules and alarms written in three ways. They mean the same."],
+    return { title: "A rule is an if-then",
+      text: ["IF every condition is true for a record, THEN the rule raises the alarm. If one condition is false, there is no alarm.",
+             "A level must match exactly. Extremely high is not strongly high."],
+      important: [["What is a rule?", "An if-then that the system wrote: if a record looks like this, raise an attack alarm."],
+                  ["When does a rule raise the alarm?", "Only when every one of its conditions is true for the record. One false condition means no alarm."],
+                  ["Is extremely high also strongly high?", "No. The level must be exactly the one the rule names."],
+                  ["Why three ways of writing?", "The system can write a rule as logic, as a fixed sentence, or as a freer sentence. In the logic a name is written with underscores: packets_sent. Always answer from the text in front of you."]],
       body: [el("div", { "class": "rulebox" }, tabs, text),
         el("div", { "class": "twocol" },
-          el("div", { "class": "ctls" }, el("span", { "class": "lbl", text: "Change the record" }), el("div", { "class": "ctl" }, el("span", { text: "SrcPkts is … high" }), picks), el("div", { "class": "ctl" }, el("span", { text: "It violates g2" }), tog)),
+          el("div", { "class": "ctls" }, el("span", { "class": "lbl", text: "Change the record" }), el("div", { "class": "ctl" }, el("span", { text: "packets sent is … high" }), picks), el("div", { "class": "ctl" }, el("span", { text: "It violates g2" }), tog)),
           el("div", { "class": "chk" }, el("ul", { "class": "checks" }, c1, c2), out))] };
   }
   var SLIDES = [slideLevels, slideGroups, slideRule];
@@ -506,6 +596,7 @@
     if (k > 0) keys.arrowleft = function () { S.tut = k - 1; save(); render(); };
     show(el("div", { "class": "slide" },
       el("div", { "class": "stext" }, el("span", { "class": "eyebrow" }, el("i"), "Briefing · " + (k + 1) + " of " + SLIDES.length), el("h2", { text: s.title }), s.text.map(function (t) { return p(t); }),
+        fold("imp" + k, "Important", "alert", qa(s.important), "imp"),
         el("div", { "class": "navrow" },
           k > 0 ? go("Back", keys.arrowleft, "ghost", "arrowL", true) : null,
           go(last ? "Try three examples" : "Next", fwd, "go", "arrowR"),
@@ -530,7 +621,66 @@
     show(ruleLayout(kick, it.rule, it.form, it.record, answer));
   }
 
-  // ---------------------------------------------------------------- the three parts
+  // ---------------------------------------------------------------- before each part: a short animation of what is coming
+  function mrow(name, level, dir, hot) {
+    return el("div", { "class": "rd mini " + dir, "data-hot": hot || null }, el("div", { "class": "nm" }, el("b", { text: name })), gauge(level, dir, "tiny"), el("div", { "class": "val" }, el("b", { text: ADV[level] + " " + dir })));
+  }
+  function mtitle(icon, text, cls) { return el("span", { "class": "mt " + (cls || "") }, ic(icon), text); }
+  function mrec(rows, groups, ghot, at, to) {
+    return el("div", { "class": "mcard mrec", "data-at": at, "data-to": to == null ? null : to }, mtitle("layers", "flagged record"), rows,
+      groups ? el("div", { "class": "mg", "data-hot": ghot || null }, el("span", { text: "violates" }), groups.map(function (g) { return el("span", { "class": "chip", text: g }); })) : null);
+  }
+  function tk(ok, at, to) { var s = ic(ok ? "check" : "x", "tk " + (ok ? "ok" : "no")); s.setAttribute("data-at", at); if (to != null) s.setAttribute("data-to", to); return s; }
+  function cond(text, marks, cls) { return el("div", { "class": "cond " + (cls || "") }, el("span", { text: text }), marks ? el("span", { "class": "tks" }, marks) : null); }
+  function fake(label, icon, cls) { return el("span", { "class": "fbtn " + (cls || "") }, icon ? ic(icon) : null, el("b", { text: label })); }
+  function storyBox(stage, caps) {
+    var box = el("div", { "class": "story" }, mtitle("bolt", "What is coming"), stage);
+    box.appendChild(play(box, caps, 2700));
+    return box;
+  }
+  function sceneRule() {
+    return storyBox(el("div", { "class": "sstage" },
+      el("div", { "class": "sgrid" },
+        el("div", { "class": "slot" },
+          mrec([mrow("packets sent", "elevated", "high", "1 2"), mrow("connection time", "mild", "low")], ["g1", "g2"], "1 2", "0", "2"),
+          mrec([mrow("packets sent", "extreme", "high", "3"), mrow("connection time", "mild", "low")], ["g1", "g2"], null, "3")),
+        el("div", { "class": "mcard mrule", "data-at": "1" }, mtitle("bolt", "the rule"),
+          cond("IF packets sent is strongly high", [tk(true, "1", "2"), tk(false, "3")]),
+          cond("AND the record violates g2", [tk(true, "1")]),
+          cond("THEN raise the alarm", null, "then"))),
+      el("div", { "class": "slot c" },
+        el("div", { "class": "verd fire", "data-at": "2", "data-to": "2" }, ic("bell"), el("b", { text: "Alarm" })),
+        el("div", { "class": "verd calm", "data-at": "3", "data-to": "3" }, ic("bellOff"), el("b", { text: "No alarm" })),
+        el("div", { "class": "choice", "data-at": "4" }, fake("Alarm", "bell"), fake("No alarm", "bellOff")))),
+      ["A flagged record arrives.", "A rule checks it. Is every condition true?", "Both are true. The rule raises the alarm.",
+       "Another record. Here one condition is false. No alarm.", "Your turn. For each rule and record you choose: Alarm or No alarm."]);
+  }
+  function sceneAlarm() {
+    return storyBox(el("div", { "class": "sstage" },
+      el("div", { "class": "sgrid" },
+        mrec([mrow("packets sent", "elevated", "high", "2 3"), mrow("connection time", "mild", "low"), mrow("bytes received", "moderate", "high")], null, null, "0"),
+        el("div", { "class": "mcard malarm", "data-at": "1" }, mtitle("alert", "the alarm"),
+          el("p", { "class": "mtext" }, "This flagged record deviates from normal: the count ", el("mark", { "data-hot": "2 3" }, "\"packets sent\" is strongly high"),
+            "; the duration \"connection time\" is slightly low; the volume \"bytes received\" is moderately high."))),
+      el("div", { "class": "slot c" },
+        el("div", { "class": "mq", "data-at": "2", "data-to": "3" }, el("span", null, "What does the alarm say about ", el("code", { text: "packets sent" }), "?"),
+          el("div", { "class": "mtiles" }, LEVELS.map(function (l, j) { return el("span", { "class": "mtile", "data-hot": j === 2 ? "3" : null, text: l[1] }); }), el("i", { text: "high" }))),
+        el("div", { "class": "choice", "data-at": "4" }, fake("an attack", "alert"), fake("not an attack", "shieldOk"), fake("I cannot tell", "question")))),
+      ["A flagged record arrives.", "The system describes it in words. This text is the alarm.", "Question 1 asks about one reading of the record.",
+       "You find it in the alarm and choose what the alarm says about it.", "Question 2: from the alarm alone, would you call the record an attack?"]);
+  }
+  function sceneCall() {
+    function meter(cls, n, label, w) { return el("div", { "class": "meter " + cls }, el("b", { text: n }), el("span", { text: label }), el("i", { style: "--w:" + w + "%" })); }
+    return storyBox(el("div", { "class": "sstage" },
+      el("div", { "class": "confs", "data-at": "0" }, [0, 1, 2].map(function () { return el("span", { "class": "conf" }, ic("layers"), ic("check", "ok")); }), el("small", { text: "confirmed by the operator" })),
+      el("div", { "class": "mcard mrule", "data-at": "1" }, mtitle("pencil", "a new rule"), cond("IF packets sent is strongly high", null), cond("THEN raise the alarm", null, "then")),
+      el("div", { "class": "mtest", "data-at": "2" }, meter("bad", "120", "of 100,000 normal records stopped by mistake", 12), meter("good", "80", "of 100 attack records caught", 80)),
+      el("div", { "class": "slot c" },
+        el("div", { "class": "choice", "data-at": "3", "data-to": "3" }, fake("Accept", "check"), fake("Reject", "x")),
+        el("div", { "class": "verd auto", "data-at": "4" }, ic("bolt"), el("b", { text: "an accepted rule works alone" })))),
+      ["The operator confirmed the same kind of attack several times.", "From these cases the system learns a new rule.", "The rule is tried on old traffic. Two numbers show how it did.",
+       "You decide: accept the rule, or reject it.", "An accepted rule works alone. Nobody checks what it stops."]);
+  }
   function intro(no, title, lead, points, art, before) {
     return function () {
       var back = before && S[before].length ? go("Back", backTo(before), "ghost", "arrowL", true) : null;
@@ -538,23 +688,11 @@
       keys.enter = next;
       if (back) { keys.arrowleft = backTo(before); back.setAttribute("data-back", "1"); }
       show(el("div", { "class": "intro" }, el("div", { "class": "bigno", "aria-hidden": "true", text: "0" + no }),
-        el("div", { "class": "itext" }, el("span", { "class": "eyebrow" }, el("i"), "Part " + no + " of 3"), el("h2", { text: title }), p(lead, "lead"),
-          el("ul", { "class": "pts" }, points.map(function (x) { return el("li", null, ic(x[0]), el("span", { text: x[1] })); })),
-          el("div", { "class": "navrow" }, back, go("Begin", next, "go xl", "arrowR"))),
-        art()));
+        el("div", { "class": "ihead" }, el("span", { "class": "eyebrow" }, el("i"), "Part " + no + " of 3"), el("h2", { text: title }), p(lead, "lead")),
+        art(),
+        el("div", { "class": "ibody" }, el("ul", { "class": "pts" }, points.map(function (x) { return el("li", null, ic(x[0]), el("span", { text: x[1] })); })),
+          el("div", { "class": "navrow" }, back, go("Begin", next, "go xl", "arrowR")))));
     };
-  }
-  function artRule() {
-    return el("div", { "class": "art", "aria-hidden": "true" }, el("div", { "class": "acard a1" }, el("span", { "class": "ln" }), el("span", { "class": "ln s" })),
-      el("div", { "class": "acard a2" }, gauge("elevated", "high", "tiny"), gauge("moderate", "low", "tiny"), gauge("mild", "high", "tiny")), el("div", { "class": "abell" }, ic("bell")));
-  }
-  function artAlarm() {
-    return el("div", { "class": "art", "aria-hidden": "true" }, el("div", { "class": "acard a1 wide" }, el("span", { "class": "ln" }), el("span", { "class": "ln" }), el("span", { "class": "ln s" })),
-      el("div", { "class": "abell q" }, ic("question")));
-  }
-  function artScale() {
-    return el("div", { "class": "art", "aria-hidden": "true" }, el("div", { "class": "bal" }, el("div", { "class": "beam" }, el("span", { "class": "pan l" }, ic("check")), el("span", { "class": "pan r" }, ic("x"))), el("span", { "class": "post" })),
-      el("div", { "class": "ball" }, el("span", { text: "work saved" }), el("span", { text: "normal traffic stopped" })));
   }
 
   function partA() {
@@ -608,7 +746,7 @@
     function one() {
       keys = {}; box.textContent = ""; box.className = "panel answer bq"; t0 = performance.now();
       add(box, [el("span", { "class": "qno", text: "Question 1 of 2" }),
-        el("p", { "class": "ask" }, "What does this alarm say about ", el("code", { "class": "tg", text: it.target }), GLOSS[it.target] ? el("small", { text: " (" + GLOSS[it.target] + ")" }) : null, "?"),
+        el("p", { "class": "ask" }, "What does this alarm say about ", el("code", { "class": "tg", text: it.target }), "?"),
         el("div", { "class": "lvpick" }, side("low"), el("span", { "class": "nrm", "aria-hidden": "true" }), side("high")),
         el("button", { type: "button", "class": "ans slim" + (first && first.not_said ? " chosen" : ""), "data-ans": "1", onclick: function () { answer(null, null); } }, ic("question"), el("span", { "class": "al" }, el("b", { text: "The alarm does not say" }))),
         nav(k > 0 ? function () { goTo("B", k - 1, 2); } : null, first ? second : null)]);
@@ -626,7 +764,7 @@
     }
     if (e && S.bq === 2) second(); else one();
     show(el("div", { "class": "kick" }, el("span", { "class": "eyebrow" }, el("i"), "Part 2 · alarm " + (k + 1) + " of " + IT.B.length), again(e)),
-      el("div", { "class": "qgrid b" }, el("div", { "class": "qa" }, stim("The alarm", it.forms[form], form, "alert")), el("div", { "class": "qb" }, box)), skip());
+      el("div", { "class": "qgrid b" }, el("div", { "class": "qa" }, stim("The alarm", it.forms[form], form, "alert")), el("div", { "class": "qb" }, box, reminderB())), skip());
   }
 
   function partC() {
@@ -647,7 +785,7 @@
           panel("tile good", el("span", { "class": "tl", text: "Of later records of its attack it caught" }), el("div", { "class": "tn" }, n2, el("span", { text: "of 100" })), ring)),
         panel("answer", el("p", { "class": "ask", text: "Would you accept this rule?" }),
           el("div", { "class": "two" }, ans("Accept", "check", "ok" + mine(true), "a", answer(true)), ans("Reject", "x", "bad" + mine(false), "r", answer(false))),
-          nav(k > 0 ? function () { goTo("C", k - 1); } : null, e ? answer(undefined) : null))), skip());
+          nav(k > 0 ? function () { goTo("C", k - 1); } : null, e ? answer(undefined) : null)), reminderC()), skip());
     countUp(n1, it.benign_per_100000); countUp(n2, it.recall_percent);
   }
 
@@ -681,6 +819,7 @@
     function check() { fin.disabled = !(b.security_experience && b.alarm_familiarity && b.logic_familiarity); save(); }
     show(el("div", { "class": "kick" }, el("span", { "class": "eyebrow" }, el("i"), "Debrief · 2 of 2")),
       el("div", { "class": "narrow" }, el("h2", { text: "Three taps about you" }),
+        el("div", { "class": "note2" }, ic("shieldOk"), el("span", { text: "These answers are used for academic research only. No name is stored, and nothing is used for any other purpose." })),
         panel("", el("p", { "class": "q", text: "Have you studied or worked with network or computer security?" }),
           pick(["Not at all", "Less than 1 year", "1 to 3 years", "More than 3 years"], b.security_experience, function (o) { b.security_experience = o; check(); })),
         panel("", el("p", { "class": "q", text: "How familiar are you with the alarms of an intrusion detection system?" }),
@@ -723,15 +862,17 @@
   }
 
   var SCREENS = {
-    welcome: welcome, brief: brief, practice: practice,
-    introA: intro(1, "Does the rule raise the alarm?", IT.A.length + " rules. Each comes with one flagged record.",
-      [["cursor", "One click answers. You can step back one question at a time."], ["eyeOff", "The right answer is no longer shown."], ["clock", "Take your time, but stay on the page during a question."]], artRule),
+    welcome: welcome, system: system, brief: brief, practice: practice,
+    introA: intro(1, "Does the rule raise the alarm?", "You get " + IT.A.length + " rules. Each comes with one flagged record.",
+      [["list", "Read the rule, then look at the record."], ["bell", "Every condition true: Alarm. One condition false: No alarm."],
+       ["cursor", "One click answers. You can step back one question at a time."], ["eyeOff", "The right answer is no longer shown."]], sceneRule),
     A: partA,
-    introB: intro(2, "What does the alarm say?", IT.B.length + " alarms. Each describes one flagged record in full, so they are longer.",
-      [["alert", "First: what does the alarm say about one reading?"], ["question", "Then: would you call the record an attack? “I cannot tell” is a fair answer."]], artAlarm, "A"),
+    introB: intro(2, "What does the alarm say?", "You get " + IT.B.length + " alarms. Each describes one flagged record in full, so the texts are longer.",
+      [["alert", "Question 1: what does the alarm say about one reading?"], ["question", "Question 2: would you call the record an attack? “I cannot tell” is a fair answer."]], sceneAlarm, "A"),
     B: partB,
     introC: intro(3, "Accept the rule, or reject it?", "The system learned " + IT.C.length + " new rules and asks for your approval.",
-      [["check", "An accepted rule handles its records alone. That saves you work."], ["x", "But every normal record it fires on is stopped by mistake, and nobody looks."], ["question", "There is no right or wrong answer here."]], artScale, "B"),
+      [["check", "An accepted rule handles its records alone. That saves the operator work."], ["x", "But every normal record it stops is stopped by mistake, and nobody looks."],
+       ["question", "There is no right or wrong answer here."]], sceneCall, "B"),
     C: partC, D: partD, about: about, finish: finish
   };
   function render() { timers.forEach(clearTimeout); timers = []; keys = {}; SCREENS[STEPS[S.step]](); }
